@@ -51,8 +51,8 @@ test('preserves the selected service and uses prices and public avatars from YCL
     services: [{ id: 2041000, title: 'Маникюр с покрытием', category_id: 10, price_min: '2300', price_max: 2900 }],
   }, branch);
   assert.equal(groups[0].services[0].min, 2300);
-  assert.equal(groups[0].services[0].booking, 'https://n1938485.yclients.ru/company/28553/personal/select-time?o=m-1s2041000');
-  assert.equal(selectedBooking(branch, 'staff', 42), 'https://n1938485.yclients.ru/company/28553/personal/select-services?o=m42');
+  assert.equal(groups[0].services[0].booking, 'https://n9005.yclients.com/company/28553/personal/select-time?o=m-1s2041000');
+  assert.equal(selectedBooking(branch, 'staff', 42), 'https://n9005.yclients.com/company/28553/personal/select-services?o=m42');
   assert.equal(availableStaff([{ id: 42, name: 'Мастер', avatar: 'https://assets.yclients.com/master.webp' }], branch)[0].avatar,
     'https://assets.yclients.com/master.webp');
 });
@@ -81,7 +81,6 @@ test('contacts, offers, cookie information and teams have standalone pages', asy
     assert.ok(home.includes('href="' + path + '"'));
     assert.equal((await request(path)).status, 200);
   }
-  assert.ok(home.includes('href="https://n9005.yclients.com/"'));
   assert.doesNotMatch(home, /От новой стрижки/);
   const contacts = await (await request('/kontakty')).text();
   const team = await (await request('/mastera')).text();
@@ -94,6 +93,22 @@ test('contacts, offers, cookie information and teams have standalone pages', asy
   }
   assert.ok(offers.includes('href="/calendar"'));
   assert.match(team, /<img src="https:\/\/assets\.yclients\.com\/masters\//);
+});
+
+test('desktop, hero, footer and mobile booking buttons open the intended YCLIENTS screen', async () => {
+  const network = 'https://n9005.yclients.com/select-city/1/select-branch?previousStepUrl=%2Fcompany%2F28553%2Fpersonal%2Fmenu%3Fo%3D&o=';
+  const locations = { peredovikov: 28553, kondratevskiy: 214889, lyzhnyy: 649092, bryantseva: 881357 };
+  const routes = ['/', '/akcii', '/mastera', '/kontakty', '/uslugi', '/cashback', ...Object.keys(locations).map(slug => '/' + slug)];
+  for (const path of routes) {
+    const html = await (await request(path)).text();
+    const company = locations[path.slice(1)];
+    const expected = company ? 'https://n9005.yclients.com/company/' + company + '/personal/menu?o=' : network;
+    const buttons = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      .filter(([, , content]) => ['Онлайн-запись', 'Записаться онлайн'].includes(content.replace(/<[^>]*>/g, '').trim()));
+    assert.ok(buttons.length >= 3, path);
+    for (const [, href] of buttons) assert.equal(href.replaceAll('&amp;', '&'), expected, path);
+    assert.doesNotMatch(html, /href="https:\/\/n\d+\.yclients\.(?:ru|com)\/?"/);
+  }
 });
 
 test('embeds Russian Yandex maps with the four branch points and individual branch views', async () => {

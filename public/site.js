@@ -106,16 +106,15 @@ function normalized(text) {
   return text.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').trim();
 }
 
-function groupTitle(category) {
-  const title = normalized(category);
-  if (/массаж лица|косметолог|пилинг лица|инъекц|чистк.*лица|биоревитал|уход.*лиц/.test(title)) return 'Косметология';
-  if (/маникюр|педикюр|ногт|подолог/.test(title)) return 'Маникюр и педикюр';
-  if (/волос|стрижк|окрашиван|прическ|укладк/.test(title)) return 'Волосы';
-  if (/бров|ресниц|перманент/.test(title)) return 'Брови и ресницы';
+function serviceDirection(label) {
+  const title = normalized(label);
   if (/эпиляц|депиляц|шугаринг/.test(title)) return 'Эпиляция';
+  if (/бров|ресниц|перманент/.test(title)) return 'Брови и ресницы';
+  if (/маникюр|педикюр|ногт|подолог/.test(title)) return 'Маникюр и педикюр';
+  if (/волос|стрижк|окрашиван|прическ|укладк|завивк|головы/.test(title)) return 'Волосы';
+  if (/косметолог|лица|лицо|пилинги|инъекц|биоревитал/.test(title)) return 'Косметология';
   if (/массаж|обертыван|тел[оау]/.test(title)) return 'Массаж';
-  if (/акци|скидк/.test(title)) return 'Акции';
-  return 'Другие услуги';
+  return '';
 }
 
 function renderServices(container, groups) {
@@ -130,12 +129,15 @@ function renderServices(container, groups) {
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', 'Фильтр по направлениям');
   const results = node('div', 'catalog-results');
-  const noMatches = node('p', 'catalog-note', 'По этому запросу ничего не найдено. Попробуйте изменить поиск.');
+  const noMatches = node('p', 'catalog-note');
   noMatches.setAttribute('role', 'status');
   const sections = [];
+  const availableDirections = new Set();
   for (const group of groups) {
     const section = node('details', 'catalog-group');
-    section.dataset.direction = groupTitle(group.title);
+    const isOffer = /акци|скидк/i.test(group.title);
+    const groupDirection = serviceDirection(group.title);
+    if (isOffer) availableDirections.add('Акции');
     const heading = node('summary', '', group.title);
     const list = node('div');
     const rows = [];
@@ -144,31 +146,37 @@ function renderServices(container, groups) {
       row.append(node('span', '', item.title), node('span', 'price', item.priceLabel || price(item.min, item.max)),
         bookingLink(item.booking, 'Записаться', 'Записаться на услугу «' + item.title + '»'));
       list.append(row);
-      rows.push({ element: row, name: normalized(item.title) });
+      const direction = groupDirection || serviceDirection(item.title) || 'Другие услуги';
+      availableDirections.add(direction);
+      rows.push({ element: row, name: normalized(item.title), direction });
     }
     section.append(heading, list);
     results.append(section);
-    sections.push({ section, title: normalized(group.title), rows });
+    sections.push({ section, title: normalized(group.title), isOffer, rows });
   }
 
   let selected = 'Все услуги';
-  const filterNames = [selected, ...new Set(sections.map(({ section }) => section.dataset.direction))];
   const requested = { pricevolosy: 'Волосы', pricenogti: 'Маникюр и педикюр', pricekosmetolog: 'Косметология',
     pricevzglyad: 'Брови и ресницы', pricelazer: 'Эпиляция', pricemassage: 'Массаж' }[new URLSearchParams(location.search).get('direction')];
-  if (filterNames.includes(requested)) selected = requested;
+  if (typeof requested === 'string') {
+    selected = requested;
+    availableDirections.add(requested);
+  }
+  const filterNames = ['Все услуги', ...availableDirections];
   function applyFilter() {
     const query = normalized(search.value);
     let visible = 0;
-    for (const { section, title, rows } of sections) {
-      const category = selected === 'Все услуги' || section.dataset.direction === selected;
+    noMatches.textContent = query ? 'По этому запросу ничего не найдено. Попробуйте изменить поиск.' : 'В этом салоне сейчас нет доступных услуг выбранного направления.';
+    for (const { section, title, isOffer, rows } of sections) {
       const labelsMatch = title.includes(query);
       let hasRows = false;
       for (const row of rows) {
-        const matches = !query || labelsMatch || row.name.includes(query);
+        const category = selected === 'Все услуги' || row.direction === selected || (selected === 'Акции' && isOffer);
+        const matches = category && (!query || labelsMatch || row.name.includes(query));
         row.element.hidden = !matches;
         hasRows ||= matches;
       }
-      section.hidden = !category || !hasRows;
+      section.hidden = !hasRows;
       if (!section.hidden) {
         visible += 1;
         if (query || selected !== 'Все услуги') section.open = true;

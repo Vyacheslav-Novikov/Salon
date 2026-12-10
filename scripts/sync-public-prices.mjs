@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { access, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { branches, networkBooking } from '../src/data.mjs';
+import { branches, bookingOrigin } from '../src/data.mjs';
 import { widgetPriceGroups } from '../src/yclients.mjs';
 
 const portraitsDirectory = new URL('../public/media/team/', import.meta.url);
@@ -44,7 +44,7 @@ function extractPublicPrices() {
 }
 
 async function readStaff(tab, company, previousStaff) {
-  const url = new URL('company/' + company + '/personal/select-master', networkBooking);
+  const url = new URL('/company/' + company + '/personal/select-master', bookingOrigin);
   const details = tab.waitForResponse((response) => {
     const url = new URL(response.url());
     return response.ok() && url.hostname === 'platform.yclients.com' &&
@@ -74,7 +74,7 @@ async function readStaff(tab, company, previousStaff) {
 async function readBranch(browser, branch) {
   const tab = await browser.newPage({ locale: 'ru-RU' });
   try {
-    const url = new URL('company/' + branch.company + '/personal/select-services?o=m-1', branch.booking);
+    const url = new URL('/company/' + branch.company + '/personal/select-services?o=m-1', branch.widgetOrigin);
     const result = await tab.goto(url.href, { timeout: 30000, waitUntil: 'domcontentloaded' });
     if (!result?.ok()) throw Error('Форма ответила с ошибкой');
     await tab.locator('app-service-card .price-range').first().waitFor({ state: 'attached', timeout: 45000 });

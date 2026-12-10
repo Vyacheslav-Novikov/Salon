@@ -1,4 +1,4 @@
-import { branches, networkBooking } from './data.mjs';
+import { branches, bookingOrigin } from './data.mjs';
 import { icon } from './icons.mjs';
 
 export const escape = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
@@ -29,11 +29,11 @@ export function contactList() {
     <p class="metro">${icon('pin', 15)} м. ${b.metro}</p><h2><a href="/${b.slug}">${b.address}</a></h2>
     <p>Ежедневно 10:00-22:00</p><a class="contact-tel" href="tel:+${b.phone.replace(/\D/g,'')}">${b.phone}</a>
     <div class="contact-actions"><a href="${b.map}" data-locate="${b.latitude},${b.longitude}" data-map-view="${escape(yandexMapUrl([b]))}" data-map-label="${b.name}">На карте</a>
-    <a href="${b.map}">Маршрут</a><a href="${b.booking}">Записаться</a></div></article>`).join('') + '</div>';
+    <a href="${escape(b.route)}">Маршрут</a><a href="${b.booking}">Записаться</a></div></article>`).join('') + '</div>';
 }
 
 export function staffCards(staff, branch, showBranch = false) {
-  if (!staff?.length) return '<a class="text-link" href="' + networkBooking + 'company/' + branch.company + '/personal/select-master">Выбрать мастера в YCLIENTS</a>';
+  if (!staff?.length) return '<a class="text-link" href="' + bookingOrigin + '/company/' + branch.company + '/personal/select-master">Выбрать мастера в YCLIENTS</a>';
   return '<div class="person-grid">' + staff.map(p => {
     const firstSentence = p.role.split(/\.\s+/u)[0].replace(/\.$/, '');
     const initials = p.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('');
@@ -53,7 +53,7 @@ export function branchTeam(staff, branch) {
 
 export function offerList() {
   return `<div class="offers-layout"><div class="offer-photo"><img src="/media/offers.webp" alt="" loading="lazy"></div><div class="offer-list">
-    <article><small>Первый визит</small><h3>100% стоимости услуги в бонусах</h3><p>Бонусами можно оплатить до 30% стоимости услуг во второй визит в течение 45 дней. Предложение действует на услуги по основному прайсу.</p><a class="text-link" href="/cashback">Условия кешбэка</a></article>
+    <article><small>Первый визит</small><h3>100% стоимости услуги в бонусах</h3><p>В течение 45 дней после первого визита бонусами можно оплатить до 30% стоимости другой услуги при втором посещении. Предложение действует на услуги по основному прайсу.</p><a class="text-link" href="/cashback">Условия кешбэка</a></article>
     <article><h3>Календарь акций</h3><p>Сезонные цены на уход за волосами, массаж и косметологию. В календаре можно посмотреть, в какие дни действует каждое предложение.</p><a class="text-link" href="/calendar">Открыть календарь</a></article>
     <article><small>Для постоянных гостей</small><h3>Предложения салонов</h3><a class="text-link" href="/salesclients">Посмотреть акции</a></article></div></div>`;
 }

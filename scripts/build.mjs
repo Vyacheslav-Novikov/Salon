@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { exportPages } from './export-pages.mjs';
-import { branches, directions, legacyPaths, legacyRedirects, networkBooking, origin } from '../src/data.mjs';
+import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
 import { availableStaff, widgetPriceGroups } from '../src/yclients.mjs';
 import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, promotionDetailPage, teamPage } from '../src/pages.mjs';
 
@@ -22,7 +22,7 @@ for (const branch of branches) {
   const snapshot = JSON.parse(await readFile(snapshotFile, 'utf8'));
   const groups = widgetPriceGroups(snapshot, branch);
   priceSnapshots[branch.slug] = groups;
-  const staff = availableStaff(snapshot.staff || [], { ...branch, booking: networkBooking });
+  const staff = availableStaff(snapshot.staff || [], branch);
   staffSnapshots[branch.slug] = staff;
   pages['/' + branch.slug] = branchPage(branch, groups, staff);
 }
@@ -32,7 +32,7 @@ pages['/akcii'] = offersPage(priceSnapshots);
 for (const [slug, detail] of Object.entries(promotionDetails)) pages['/' + slug] = promotionDetailPage(slug, detail);
 for (const service of directions) pages['/' + service.slug] = servicePage(service);
 
-const legacyHost = 'https://project4327755.tilda.ws/';
+const legacyHost = process.argv.includes('--pages') ? origin : 'https://project4327755.tilda.ws/';
 const legacyTargets = Object.fromEntries(legacyPaths.filter(path => !Object.hasOwn(pages, '/' + path)).map((path) => ['/' + path, new URL(path, legacyHost).href]));
 const redirects = { ...legacyTargets, ...legacyRedirects };
 const paths = Object.keys(pages).filter((path) => path !== '/404' && path !== '/zapis');

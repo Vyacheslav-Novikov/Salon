@@ -102,7 +102,7 @@ function shell({ title, description, path, body, branch, image = '/media/beauty-
   ${footer(branch)}
   <div class="mobile-book">${book(branch)}</div>
   ${dialog()}
-  <aside class="cookie-note" hidden data-cookie-notice aria-label="Файлы cookie"><div>Сайт запоминает ваш выбор в cookie. <a href="/cookies">Подробнее</a></div><button type="button">Понятно</button></aside>
+  <aside class="cookie-note" hidden data-cookie-notice aria-label="Файлы cookie"><div>Файл cookie запоминает, что вы закрыли это уведомление. <a href="/cookies">Подробнее</a></div><button type="button">Понятно</button></aside>
 </body>
 </html>`;
 }
@@ -115,12 +115,12 @@ function branchPicture(branch, hero = false) {
   const original = path + '.webp?v=' + width;
   const sizes = hero ? '(max-width: 719px) 100vw, min(54vw, ' + Math.floor(width / 2) + 'px)' : '(max-width: 900px) 48vw, 25vw';
   return '<img src="' + original + '" srcset="' + path + '-680.webp 680w, ' + original + ' ' + width + 'w" sizes="' + sizes +
-    '" alt="Интерьер салона ' + escape(branch.name.toLowerCase()) + '" decoding="async"' + (hero ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
+    '" alt="Интерьер салона ' + escape(branch.locationName) + '" decoding="async"' + (hero ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
 }
 
 function branchCards() {
   return `<div class="branch-grid">${branches.map((branch) => `<article class="branch-card" data-reveal>
-    <a class="branch-photo" href="${branchPath(branch)}" aria-label="Салон ${branch.name.toLowerCase()}">${branchPicture(branch)}</a>
+    <a class="branch-photo" href="${branchPath(branch)}" aria-label="Салон ${branch.locationName}">${branchPicture(branch)}</a>
     <div class="branch-info"><p class="metro">${icon('pin', 15)} м. ${branch.metro}</p><h3><a href="${branchPath(branch)}">${branch.name}</a></h3>
     <p>${branch.address}</p><div class="card-actions"><a class="text-link" href="${branchPath(branch)}">О салоне</a>
     <a class="quick-book" href="${branch.booking}" aria-label="Записаться: ${branch.address}">${icon('calendar', 17)} Записаться</a></div></div>
@@ -139,7 +139,7 @@ function localSchema(branch) {
   return {
     '@type': 'BeautySalon',
     '@id': origin + branchPath(branch) + '#salon',
-    name: brandName + ' ' + branch.name.toLowerCase(),
+    name: brandName + ' ' + branch.locationName,
     url: origin + branchPath(branch),
     image: origin + branch.photo,
     telephone: tel(branch.phone).slice(4),
@@ -187,7 +187,7 @@ export function homePage(teams = {}) {
           <div data-reveal><h2>О салонах<br><em>WOW FOR YOU</em></h2><p>Больше 15 лет мы работаем в Петербурге. В наших салонах можно обновить цвет волос, заглянуть на маникюр или оставить вечер для массажа.</p><a class="text-link" href="/mastera">Познакомиться с командой</a></div>
         </div>
         <dl class="studio-numbers">
-          <div><dt><span aria-hidden="true"><span data-count="100">100</span>%</span><span class="sr-only">100 процентов</span></dt><dd>стоимости первого визита начисляем бонусами. <a href="/cashback">Условия</a></dd></div>
+          <div><dt><span aria-hidden="true"><span data-count="100">100</span>%</span><span class="sr-only">100 процентов</span></dt><dd>суммы, уплаченной за первую услугу картой или наличными, возвращаем бонусами. <a href="/cashback">Условия</a></dd></div>
           <div><dt><span data-count="4" aria-hidden="true">4</span><span class="sr-only">4</span></dt><dd>салона красоты<br>в Санкт-Петербурге</dd></div>
           <div><dt><span aria-hidden="true"><span data-count="20000">20 000</span>+</span><span class="sr-only">Больше 20 тысяч</span></dt><dd>гостей за 15 с лишним лет работы</dd></div>
         </dl></div></section>
@@ -196,7 +196,7 @@ export function homePage(teams = {}) {
       <section class="section wrap" id="team"><div class="section-bar"><h2>Мастера</h2><a class="text-link" href="/mastera">Вся команда</a></div>
         <div class="team-preview">${branches.map(b => staffCards((teams[b.slug] || []).slice(0,1), b, true)).join('')}</div></section>
       <section class="care section"><div class="wrap"><div class="section-bar"><h2>Для гостей</h2></div><div class="care-grid">
-        <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="${networkBooking}">Записаться</a></article>
+        <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="${escape(networkBooking)}">Записаться</a></article>
         <article data-reveal>${icon('clock', 42)}<h3>До десяти вечера</h3><p>Все четыре салона открыты ежедневно с 10:00 до 22:00.</p></article>
         <article data-reveal>${icon('heart', 42)}<h3>Подарочные сертификаты</h3><p>Можно выбрать номинал и подарить визит в салон.</p><a class="text-link" href="/giftwowforyou">Выбрать сертификат</a></article>
       </div></div></section>
@@ -237,7 +237,7 @@ export function branchPage(branch, groups = [], staff = []) {
       <section class="section wrap location" id="location">
         <div class="location-copy">${titleBlock('Контакты салона', 'Как нас найти')}
           <ul class="location-list"><li>${icon('pin')}<span>Санкт-Петербург, ${branch.address}<small>м. ${branch.metro}</small></span></li><li>${icon('clock')}<span>${hours}</span></li><li>${icon('phone')}<a href="${tel(branch.phone)}">${branch.phone}</a></li></ul>
-          <a class="button button-outline" href="${branch.map}">Построить маршрут</a>
+          <a class="button button-outline" href="${escape(branch.route)}">Построить маршрут</a>
         </div>
         ${salonMap([branch])}
       </section>
@@ -322,5 +322,5 @@ export function promotionDetailPage(slug, detail) {
 
 export function cookiesPage() {
   return shell({title:'Файлы cookie | WOW FOR YOU', path:'/cookies', description:'Как сайт салонов WOW FOR YOU запоминает выбор посетителя и какие внешние сервисы использует.',
-    body:'<section class="simple-page wrap cookie-policy"><h1>Файлы cookie</h1><p>Когда вы нажимаете «Понятно», сайт на шесть месяцев сохраняет небольшой файл cookie. Он запоминает, что вы уже видели уведомление.</p><p>Вы можете удалить этот файл через настройки браузера. При следующем посещении уведомление появится снова.</p><p>Интерактивные карты загружает сервис Яндекс Карты. Онлайн-запись работает через YCLIENTS. При обращении к этим сервисам браузер передаёт им технические данные запроса.</p><a class="text-link" href="/politica">Политика конфиденциальности салона</a></section>'});
+    body:'<section class="simple-page wrap cookie-policy"><h1>Файлы cookie</h1><p>Когда вы нажимаете «Понятно», сайт на 180 дней сохраняет небольшой файл cookie. Он запоминает, что вы уже видели уведомление.</p><p>Вы можете удалить этот файл через настройки браузера. При следующем посещении уведомление появится снова.</p><p>Интерактивные карты загружает сервис Яндекс Карты. Онлайн-запись работает через YCLIENTS. При обращении к этим сервисам браузер передаёт им технические данные запроса.</p><a class="text-link" href="/politica">Политика конфиденциальности салона</a></section>'});
 }

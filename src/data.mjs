@@ -1,10 +1,14 @@
 export const origin = 'https://artstyle4you.ru';
 export const brandName = 'WOW FOR YOU';
-export const networkBooking = 'https://n9005.yclients.com/';
+export const bookingOrigin = 'https://n9005.yclients.com';
+export const networkBooking = bookingOrigin + '/select-city/1/select-branch?previousStepUrl=%2Fcompany%2F28553%2Fpersonal%2Fmenu%3Fo%3D&o=';
 
 const makeBranch = (branch) => ({
   ...branch,
-  booking: 'https://n' + branch.widget + '.yclients.ru/',
+  locationName: branch.name[0].toLowerCase() + branch.name.slice(1),
+  route: 'https://yandex.ru/maps/?' + new URLSearchParams({ mode: 'routes', rtext: '~' + branch.latitude + ',' + branch.longitude, rtt: 'auto' }),
+  booking: bookingOrigin + '/company/' + branch.company + '/personal/menu?o=',
+  widgetOrigin: 'https://n' + branch.widget + '.yclients.ru',
   map: 'https://yandex.ru/maps/-/' + branch.mapId,
   photo: '/media/' + branch.slug + '.webp',
   address: branch.street + ', ' + branch.house,
@@ -39,7 +43,7 @@ export const directions = [
   { slug: 'pricekosmetolog', image: 'skin', title: 'Косметология', heading: 'Косметология', summary: 'Чистки, пилинги, массаж и аппаратный уход за лицом.', details: ['Чистка и базовый уход за кожей', 'Массаж лица', 'Аппаратные процедуры'] },
   { slug: 'pricevzglyad', image: 'brows', title: 'Брови и ресницы', label: 'Оформление взгляда', heading: 'Оформление бровей и ресниц', summary: 'Коррекция бровей, окрашивание и ламинирование.', details: ['Коррекция и окрашивание бровей', 'Ламинирование и наращивание ресниц', 'Перманентный макияж'] },
   { slug: 'pricelazer', image: 'epilation', title: 'Эпиляция', label: 'Эпиляция', heading: 'Эпиляция и депиляция', summary: 'Лазерная эпиляция, шугаринг и восковая депиляция.', details: ['Лазерная эпиляция', 'Депиляция сахарной пастой', 'Депиляция воском'] },
-  { slug: 'pricemassage', image: 'massage', title: 'Массаж', label: 'Массаж', heading: 'Массаж и уход за телом', summary: 'Ручной и аппаратный массаж, программы ухода за телом.', details: ['Ручной массаж', 'Аппаратный массаж', 'Обертывания и уход за телом'] },
+  { slug: 'pricemassage', image: 'massage', title: 'Массаж', label: 'Массаж', heading: 'Массаж и уход за телом', summary: 'Ручной и аппаратный массаж, программы ухода за телом.', details: ['Ручной массаж', 'Аппаратный массаж', 'Обёртывания и уход за телом'] },
 ];
 
 export const gallery = [

@@ -4,7 +4,53 @@ export const bookingSteps = {
 };
 
 function displayText(value) {
-  return typeof value === 'string' ? value.replace(/[–—]/g, '-').trim() : '';
+  return typeof value === 'string' ? value.replace(/[\u2012-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim() : '';
+}
+
+// Apply verified wording corrections only to the public labels. Booking IDs and prices come from the source.
+function serviceLabel(value) {
+  const text = displayText(value);
+  if (text === '2часа СЧАСТЬЯ( 60мин классического массажа+пилинг тела+обертывание+чайная церемония)') {
+    return '2 часа счастья (60 мин классического массажа, пилинг тела, обёртывание и чайная церемония)';
+  }
+  if (text === 'КОМБО лазерная эпиляция "Все тело" (руки полностью + ноги полностью + тотальное бикини + подмышки + ягодицы') {
+    return 'Комбо: лазерная эпиляция «Всё тело» (руки полностью + ноги полностью + тотальное бикини + подмышки + ягодицы)';
+  }
+  return text
+    .replace(/Топ-стилис$/, 'Топ-стилист')
+    .replace(/нарощенных/gi, 'наращённых')
+    .replace(/с покрытием гель лак/g, 'с покрытием гель-лаком')
+    .replace(/до 3-х недель/g, 'до 3 недель')
+    .replace(/(\d)мин(?=\s|$|\))/, '$1 мин')
+    .replace(/(\d+)(?:р)(?=\s|$)/g, (_, n) => Number(n).toLocaleString('ru-RU') + ' ₽')
+    .replace('ресниц 1 900 ₽ Вместо', 'ресниц за 1 900 ₽ вместо')
+    .replace(/(?<=[а-яё])\+(?=[а-яё])/giu, ' + ')
+    .replace(/^СПА[ -]+(?:уход|процедура|программа)/, label => 'Спа-' + label.split(/[ -]+/)[1])
+    .replaceAll('СПА уход', 'спа-уход')
+    .replaceAll('Смарт педикюр', 'Смарт-педикюр')
+    .replaceAll('К18/Bond Fusion', 'K18/Bond Fusion')
+    .replace(/ресниц объем ([123])\.5\s*D/g, 'ресниц, объём $1,5D')
+    .replaceAll('Бикини дизайн', 'Бикини-дизайн')
+    .replaceAll('лифтинг процедура', 'лифтинг-процедура')
+    .replaceAll('Топ-Стилист', 'Топ-стилист')
+    .replaceAll('Стажер', 'Стажёр')
+    .replaceAll('уход Клеточное дыхание', 'уход «Клеточное дыхание»')
+    .replaceAll('лица Фарфоровая куколка', 'лица «Фарфоровая куколка»')
+    .replaceAll('для рук Загадай желание', 'для рук «Загадай желание»')
+    .replace(/"\s*([^"]+?)\s*"/g, '«$1»');
+}
+
+function roleLabel(value) {
+  return displayText(value)
+    .replace(/^Cтилист/, 'Стилист')
+    .replace(/^ТОП-/, 'Топ-')
+    .replaceAll('Топ- стилист', 'Топ-стилист')
+    .replaceAll('Эксперт- массажист', 'Эксперт-массажист')
+    .replace(/^(Мастер|Стилист) парикмахер(?=,|$)/, '$1-парикмахер')
+    .replace('Мастер маникюра и педикюру', 'Мастер маникюра и педикюра')
+    .replace('Массажист ручные техники массажа', 'Массажист, ручные техники массажа')
+    .replace('Топ-специалист Массажист', 'Топ-специалист по массажу')
+    .replace('С 2005 года в обучение в центре GOLDWELL и на десятках профильных семинаров.', 'Прошла обучение в центре GOLDWELL и на профильных семинарах.');
 }
 
 function numericId(value) {
@@ -20,7 +66,7 @@ function cost(value) {
 
 export function selectedBooking(branch, kind, id) {
   const choice = kind === 'service' ? 'm-1s' + id : 'm' + id;
-  return new URL('company/' + branch.company + '/personal/' + bookingSteps[kind] + '?o=' + choice, branch.booking).href;
+  return new URL('/company/' + branch.company + '/personal/' + bookingSteps[kind] + '?o=' + choice, branch.booking).href;
 }
 
 function avatarSource(value) {
@@ -44,7 +90,7 @@ export function serviceGroups(data, branch) {
   }
   for (const service of data.services || []) {
     const id = numericId(service.id);
-    const title = displayText(service.title);
+    const title = serviceLabel(service.title);
     if (!id || !title || service.bookable === false || service.is_bookable === false) continue;
     const category = numericId(service.category_id) || 0;
     if (!groupLists.has(category)) groupLists.set(category, []);
@@ -67,7 +113,7 @@ export function availableStaff(data, branch) {
   const entries = Array.isArray(data) ? data : data.staff || [];
   return entries.flatMap((item) => {
     const id = numericId(item.id);
-    const name = displayText(item.name);
+    const name = displayText(item.name).replace(/^Лапшина Илона алексеевна$/, 'Лапшина Илона Алексеевна');
     if (!id || !name || item.bookable === false || item.is_bookable === false) return [];
     const portrait = item.portrait;
     const hasLocalPhoto = portrait && new RegExp('^' + id + '-[a-f0-9]{12}\\.webp$').test(portrait.file) &&
@@ -75,7 +121,7 @@ export function availableStaff(data, branch) {
     return [{
       id,
       name,
-      role: displayText(item.specialization) || displayText(item.position?.title),
+      role: roleLabel(item.specialization) || roleLabel(item.position?.title),
       avatar: avatarSource(item.avatar_big) || avatarSource(item.avatar),
       ...(hasLocalPhoto ? { portrait: { url: '/media/team/' + portrait.file, width: portrait.width, height: portrait.height } } : {}),
       booking: selectedBooking(branch, 'staff', id),
@@ -90,7 +136,7 @@ export function widgetPriceGroups(data, branch) {
     if (!title || !Array.isArray(group.services)) return [];
     const services = group.services.flatMap((item) => {
       const id = numericId(item.id);
-      const title = displayText(item.title);
+      const title = serviceLabel(item.title);
       const price = displayText(item.price).replace(/\s+/g, ' ');
       if (!id || !title || !price || price.length > 44) return [];
       return [{ id, title, priceLabel: price, booking: selectedBooking(branch, 'service', id) }];
