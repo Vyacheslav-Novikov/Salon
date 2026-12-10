@@ -74,3 +74,24 @@ test('shows the public price list without a token, even if GitHub is unavailable
     assert.ok(page.includes('o=m-1s' + item.id));
   }
 });
+
+test('contacts, offers, cookie information and teams have standalone pages', async () => {
+  const home = await (await request('/')).text();
+  for (const path of ['/kontakty', '/akcii', '/cookies', '/mastera']) {
+    assert.ok(home.includes('href="' + path + '"'));
+    assert.equal((await request(path)).status, 200);
+  }
+  assert.ok(home.includes('href="https://n9005.yclients.com/"'));
+  assert.doesNotMatch(home, /От новой стрижки/);
+  const contacts = await (await request('/kontakty')).text();
+  const team = await (await request('/mastera')).text();
+  const offers = await (await request('/akcii')).text();
+  for (const b of branches) {
+    assert.ok(contacts.includes('data-locate="' + b.latitude + ',' + b.longitude + '"'));
+    assert.ok(team.includes('id="team-' + b.slug + '"'));
+    assert.ok(team.includes('n9005.yclients.com/company/' + b.company + '/personal/select-services?o=m'));
+
+  }
+  assert.ok(offers.includes('href="/calendar"'));
+  assert.match(team, /<img src="https:\/\/assets\.yclients\.com\/masters\//);
+});

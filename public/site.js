@@ -43,33 +43,49 @@ document.addEventListener('keydown', (event) => {
 });
 
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const animated = document.querySelectorAll('[data-reveal]');
 if (!motion.matches && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.replace('reveal-pending', 'reveal-done');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: .12 });
-  animated.forEach((element, index) => {
-    element.style.transitionDelay = index * 75 + 'ms';
-    element.classList.add('reveal-pending');
-    observer.observe(element);
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('revealed');
+      observer.unobserve(target);
+    }
+  }, { threshold: .1 });
+  for (const element of document.querySelectorAll('[data-reveal]')) observer.observe(element);
+}
+
+const cookieNotice = document.querySelector('[data-cookie-notice]');
+if (cookieNotice && !document.cookie.split('; ').includes('wow_notice=1')) {
+  cookieNotice.hidden = false;
+  cookieNotice.querySelector('button').addEventListener('click', () => {
+    const base = new URL('.', import.meta.url).pathname;
+    document.cookie = 'wow_notice=1; Max-Age=15552000; Path=' + base + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    cookieNotice.hidden = true;
   });
 }
 
-document.querySelector('[data-map-open]')?.addEventListener('click', (event) => {
-  const container = event.currentTarget.closest('[data-map]');
-  if (!/^\d{2}\.\d+,\d{2}\.\d+$/.test(container.dataset.map)) return;
-  const [lat, lon] = container.dataset.map.split(',');
-  const position = lon + ',' + lat;
-  const frame = document.createElement('iframe');
-  frame.title = 'Салон WOW FOR YOU на Яндекс Картах';
-  frame.src = 'https://yandex.ru/map-widget/v1/?ll=' + encodeURIComponent(position) + '&z=16&pt=' + encodeURIComponent(position + ',pm2rdm');
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  container.replaceChildren(frame);
-});
+const cover = document.querySelector('.cover, .salon-cover');
+if (cover && 'IntersectionObserver' in window) {
+  const dock = document.querySelector('.mobile-book');
+  new IntersectionObserver(([entry]) => {
+    dock.hidden = entry.isIntersecting;
+    document.body.classList.toggle('dock-hidden', entry.isIntersecting);
+  }).observe(cover);
+}
+
+const mapElement = document.querySelector('.salon-map');
+if (mapElement) {
+  const initialize = () => import('./salon-map.js').then(({ showMap }) => showMap(mapElement)).catch(() => {
+    mapElement.textContent = 'Карту можно открыть по ссылке на адрес салона.';
+    mapElement.nextElementSibling.hidden = false;
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { observer.disconnect(); initialize(); }
+    }, {rootMargin: '350px'});
+    observer.observe(mapElement);
+  } else initialize();
+}
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -143,6 +159,9 @@ function renderServices(container, groups) {
 
   let selected = 'Все услуги';
   const filterNames = [selected, ...new Set(sections.map(({ section }) => section.dataset.direction))];
+  const requested = { pricevolosy: 'Волосы', pricenogti: 'Маникюр и педикюр', pricekosmetolog: 'Косметология',
+    pricevzglyad: 'Брови и ресницы', pricelazer: 'Эпиляция', pricemassage: 'Массаж' }[new URLSearchParams(location.search).get('direction')];
+  if (filterNames.includes(requested)) selected = requested;
   function applyFilter() {
     const query = normalized(search.value);
     let visible = 0;
@@ -221,7 +240,7 @@ if (catalog) {
     return response.json();
   }).then((data) => {
     if (data.groups?.length) renderServices(services, data.groups);
-    if (data.staff?.length) renderStaff(staff, data.staff);
+    if (data.staff?.length && !catalog.dataset.catalogUrl) renderStaff(staff, data.staff);
   }).catch(() => {
     // Direct links to YCLIENTS stay available during an upstream outage.
   });

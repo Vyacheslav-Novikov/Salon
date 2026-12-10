@@ -23,8 +23,8 @@ test('exports links, assets, and prices under the repository path', async () => 
     const home = await readFile(new URL('index.html', directory), 'utf8');
     const branchHtml = await readFile(new URL('peredovikov/index.html', directory), 'utf8');
     assert.match(home, /href="\/Salon\/peredovikov\/"/);
-    assert.match(home, /src="\/Salon\/media\/hero.webp"/);
-    assert.match(home, /srcset="\/Salon\/media\/hero-mobile.webp 650w, \/Salon\/media\/hero.webp 700w"/);
+    assert.match(home, /src="\/Salon\/media\/cover-curls.webp"/);
+    assert.match(home, /srcset="\/Salon\/media\/cover-curls-small.webp 520w, \/Salon\/media\/cover-curls.webp 800w"/);
     assert.match(home, /href="https:\/\/project4327755\.tilda\.ws\/pravila"/);
     assert.match(home, /name="robots" content="noindex,follow"/);
     assert.match(branchHtml, /data-catalog-url="\/Salon\/catalog\/peredovikov\.json"/);

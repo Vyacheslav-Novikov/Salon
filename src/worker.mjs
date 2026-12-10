@@ -21,7 +21,7 @@ async function serveCatalog(request, env, branch) {
   if (cached) return cached;
   const catalog = await readCatalog(branch, env.YCLIENTS_PARTNER_TOKEN);
   const groups = catalog?.groups.length ? catalog.groups : await publicCatalog(branch);
-  const staff = catalog?.staff || [];
+  const staff = catalog?.staff?.length ? catalog.staff : staffSnapshots[branch.slug] || [];
   if (!groups.length && !staff.length) {
     return Response.json({ available: false }, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '180' } });
   }

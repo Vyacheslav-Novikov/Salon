@@ -2,24 +2,31 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { exportPages } from './export-pages.mjs';
-import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
-import { widgetPriceGroups } from '../src/yclients.mjs';
-import { bookingPage, branchPage, homePage, missingPage, servicePage } from '../src/pages.mjs';
+import { branches, directions, legacyPaths, legacyRedirects, networkBooking, origin } from '../src/data.mjs';
+import { availableStaff, widgetPriceGroups } from '../src/yclients.mjs';
+import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, teamPage } from '../src/pages.mjs';
 
 const pages = {
-  '/': homePage(),
+  '/kontakty': contactsPage(),
+  '/cookies': cookiesPage(),
   '/uslugi': servicePage(),
   '/zapis': bookingPage(),
   '/404': missingPage(),
 };
 const priceSnapshots = {};
+const staffSnapshots = {};
 for (const branch of branches) {
   const snapshotFile = new URL('../catalog/' + branch.slug + '.json', import.meta.url);
   const snapshot = JSON.parse(await readFile(snapshotFile, 'utf8'));
   const groups = widgetPriceGroups(snapshot, branch);
   priceSnapshots[branch.slug] = groups;
-  pages['/' + branch.slug] = branchPage(branch, groups);
+  const staff = availableStaff(snapshot.staff || [], { ...branch, booking: networkBooking });
+  staffSnapshots[branch.slug] = staff;
+  pages['/' + branch.slug] = branchPage(branch, groups, staff);
 }
+pages['/'] = homePage(staffSnapshots);
+pages['/mastera'] = teamPage(staffSnapshots);
+pages['/akcii'] = offersPage(priceSnapshots);
 for (const service of directions) pages['/' + service.slug] = servicePage(service);
 
 const legacyHost = 'https://project4327755.tilda.ws/';
@@ -31,6 +38,7 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 const catalogBranches = branches.map(({ slug, company, booking }) => ({ slug, company, booking }));
 
 const types = {
+  '.txt': 'text/plain; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.webp': 'image/webp',
@@ -54,11 +62,11 @@ if (process.argv.includes('--pages')) {
   await exportPages({
     directory: new URL('../dist-pages/', import.meta.url),
     basePath: process.env.PAGES_BASE_PATH ?? '/Salon',
-    pages, assets, redirects, priceSnapshots,
+    pages, assets, redirects, priceSnapshots, staffSnapshots,
   });
 } else {
   const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
-  const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };
+  const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots, staffSnapshots };
   const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
   const directory = new URL('../dist/server/', import.meta.url);
   await mkdir(directory, { recursive: true });

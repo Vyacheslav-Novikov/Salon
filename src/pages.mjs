@@ -1,9 +1,7 @@
 import { brandName, branches, directions, gallery, networkBooking, origin } from './data.mjs';
 import { icon } from './icons.mjs';
 
-export const escape = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[char]);
+import { branchTeam, contactList, escape, offerList, salonMap, staffCards } from './visitors.mjs';
 
 const branchPath = (branch) => '/' + branch.slug;
 const tel = (phone) => 'tel:+' + phone.replace(/\D/g, '');
@@ -16,7 +14,7 @@ function book(branch, text = 'Записаться онлайн', css = 'button 
 }
 
 function picture(name, alt, css = '', priority = false) {
-  const responsive = name === 'hero' ? ' srcset="/media/hero-mobile.webp 650w, /media/hero.webp 700w" sizes="(max-width: 600px) 90vw, (max-width: 1440px) 46vw, 653px"' : '';
+  const responsive = name === 'cover-curls' ? ' srcset="/media/cover-curls-small.webp 520w, /media/cover-curls.webp 800w" sizes="(max-width: 600px) 100vw, 60vw"' : '';
   return '<img class="' + css + '" src="/media/' + name + '.webp"' + responsive + ' alt="' + escape(alt) + '" decoding="async"' + (priority ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
 }
 
@@ -33,8 +31,9 @@ function header(branch) {
         <div class="nav-dropdown"><a href="/#salony">Все салоны</a>${branches.map((item) => '<a href="' + branchPath(item) + '">' + item.name + '</a>').join('')}</div>
       </details>
       <a href="${branch ? '#price' : '/uslugi'}">Услуги и цены</a>
-      <a href="${branch ? '#masters' : '/#about'}">${branch ? 'Мастера' : 'О нас'}</a>
-      <a href="${branch ? '#location' : '/#contacts'}">Контакты</a>
+      <a href="${branch ? '#masters' : '/mastera'}">Мастера</a>
+      <a href="/akcii">Акции</a>
+      <a href="/kontakty">Контакты</a>
     </nav>
     ${book(branch, 'Онлайн-запись', 'button button-outline header-cta')}
     <button class="menu-toggle icon-button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">${icon('menu')}</button>
@@ -43,8 +42,9 @@ function header(branch) {
     <a href="/#salony">Все салоны</a>
     ${branches.map((item) => '<a class="mobile-branch" href="' + branchPath(item) + '">' + item.name + '</a>').join('')}
     <a href="${branch ? '#price' : '/uslugi'}">Услуги и цены</a>
-    <a href="${branch ? '#masters' : '/#about'}">${branch ? 'Мастера' : 'О нас'}</a>
-    <a href="${branch ? '#location' : '/#contacts'}">Контакты</a>
+    <a href="${branch ? '#masters' : '/mastera'}">Мастера</a>
+      <a href="/akcii">Акции</a>
+    <a href="/kontakty">Контакты</a>
   </nav>
 </header>`;
 }
@@ -53,7 +53,7 @@ function footer(branch) {
   return `<footer id="contacts" class="footer"><div class="wrap footer-inner">
     <div class="footer-brand"><a href="/" class="logo">${wordmark}</a><p>Салоны красоты в Санкт-Петербурге</p></div>
     <div><h2>Салоны</h2>${branches.map((branch) => '<a href="' + branchPath(branch) + '">' + branch.address + '</a>').join('')}</div>
-    <div><h2>Посетителям</h2><a href="/uslugi">Услуги и цены</a><a href="/giftwowforyou">Подарочные сертификаты</a><a href="/salesandbonus">Акции и бонусы</a><a href="/pravila">Правила посещения</a><a href="/politica">Политика конфиденциальности</a></div>
+    <div><h2>Посетителям</h2><a href="/uslugi">Услуги и цены</a><a href="/giftwowforyou">Подарочные сертификаты</a><a href="/akcii">Акции и бонусы</a><a href="/mastera">Мастера</a><a href="/kontakty">Контакты и карта</a><a href="/cookies">Файлы cookie</a><a href="/pravila">Правила посещения</a><a href="/politica">Политика конфиденциальности</a></div>
     <div><h2>Мы на связи</h2><p>${hours}</p><a href="https://vk.me/artstyle4you">Написать во ВКонтакте</a>${book(branch, 'Записаться онлайн', 'button button-light')}</div>
   </div><div class="wrap footer-bottom">© WOW FOR YOU</div></footer>`;
 }
@@ -66,7 +66,7 @@ function dialog() {
   return networkBooking ? '' : `<dialog class="booking-dialog" aria-labelledby="book-title"><div class="dialog-top"><h2 id="book-title">Выберите салон</h2><form method="dialog"><button class="icon-button" aria-label="Закрыть">${icon('close')}</button></form></div><ul class="book-list">${bookingChoices()}</ul></dialog>`;
 }
 
-function shell({ title, description, path, body, branch, image = '/media/hero.webp', schema, noindex = false }) {
+function shell({ title, description, path, body, branch, image = '/media/cover-curls.webp', schema, noindex = false }) {
   const canonical = origin + path;
   const structured = schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>' : '';
   return `<!doctype html>
@@ -98,12 +98,13 @@ function shell({ title, description, path, body, branch, image = '/media/hero.we
   ${footer(branch)}
   <div class="mobile-book">${book(branch)}</div>
   ${dialog()}
+  <aside class="cookie-note" hidden data-cookie-notice aria-label="Файлы cookie"><div>Сайт запоминает ваш выбор в cookie. <a href="/cookies">Подробнее</a></div><button type="button">Понятно</button></aside>
 </body>
 </html>`;
 }
 
 function branchCards() {
-  return `<div class="branch-grid">${branches.map((branch) => `<article class="branch-card">
+  return `<div class="branch-grid">${branches.map((branch) => `<article class="branch-card" data-reveal>
     <a class="branch-photo" href="${branchPath(branch)}" aria-label="Салон ${branch.name.toLowerCase()}">${picture(branch.slug, 'Салон WOW FOR YOU ' + branch.name.toLowerCase())}</a>
     <div class="branch-info"><p class="metro">${icon('pin', 15)} м. ${branch.metro}</p><h3><a href="${branchPath(branch)}">${branch.name}</a></h3>
     <p>${branch.address}</p><div class="card-actions"><a class="text-link" href="${branchPath(branch)}">О салоне</a>
@@ -112,7 +113,7 @@ function branchCards() {
 }
 
 function directionCards() {
-  return `<div class="service-grid">${directions.map((service) => `<a class="service-card" href="/${service.slug}">${picture(service.image, '')}<div><h3>${service.title}</h3><p>${service.summary}</p></div></a>`).join('')}</div>`;
+  return `<div class="direction-grid">${directions.map((service) => `<a class="direction-tile" data-reveal href="/${service.slug}"><div class="direction-photo">${picture(service.image, '')}</div><div class="direction-caption"><h3>${service.label || service.heading}</h3><span class="direction-arrow" aria-hidden="true">↗</span></div><p>${service.summary}</p><span class="sr-only">Подробнее</span></a>`).join('')}</div>`;
 }
 
 function galleryGrid() {
@@ -139,44 +140,38 @@ function localSchema(branch) {
   };
 }
 
-export function homePage() {
+export function homePage(teams = {}) {
   return shell({
     title: 'WOW FOR YOU | Салоны красоты в Санкт-Петербурге',
     description: 'Сеть салонов красоты WOW FOR YOU в Санкт-Петербурге. Стрижки, окрашивание, маникюр, косметология и массаж. Четыре адреса и онлайн-запись.',
-    path: '/',
+    path: '/', image: '/media/cover-curls.webp',
     schema: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Organization', '@id': origin + '/#organization', name: brandName, url: origin + '/', logo: origin + '/media/brand.webp', department: branches.map((branch) => ({ '@id': origin + branchPath(branch) + '#salon' })) },
       ...branches.map(localSchema),
     ] },
     body: `
-      <section class="hero wrap">
-        <div class="hero-copy">
-          <p class="eyebrow">Салоны красоты в Санкт-Петербурге</p>
-          <h1>Красота.<br><em>В вашем ритме.</em></h1>
-          <p class="hero-intro">Стрижки, маникюр и уход за собой в четырёх салонах Петербурга. Выберите удобное время онлайн.</p>
-          <div class="hero-actions">${book()}<a class="text-link" href="#salony">Найти свой салон</a></div>
-        </div>
-        <div class="hero-photo">${picture('hero', 'Стрижка и укладка в WOW FOR YOU', 'hero-image', true)}</div>
+      <section class="cover">
+        <div class="cover-photo">${picture('cover-curls', 'Медные локоны, работа салона WOW FOR YOU', '', true)}</div>
+        <div class="wrap cover-inner"><div class="cover-copy"><p>Салоны красоты в Санкт-Петербурге</p>
+          <h1>WOW<br>FOR YOU</h1>
+          <div class="cover-actions">${book()}<a href="#salony">Выбрать салон <span aria-hidden="true">↓</span></a></div>
+        </div></div>
       </section>
-      <section class="section wrap" id="salony">
-        ${titleBlock('Четыре адреса в Петербурге', 'Ваш салон рядом')}
-        ${branchCards()}
-      </section>
-      <section class="about section" id="about"><div class="wrap about-inner">
-        <div class="about-photo">${picture('about', 'Укладка с мягкими волнами')}</div>
-        <div class="about-copy"><p class="eyebrow">О WOW FOR YOU</p><h2>От новой стрижки<br>до часа на себя</h2><p>У нас можно освежить цвет волос, сделать маникюр или выделить время на массаж. Если хочется перемен, мастер поможет подобрать форму, оттенок или уход под ваш запрос.</p><p>WOW FOR YOU работает в Санкт-Петербурге более 15 лет. Наши мастера регулярно учатся и осваивают новые техники.</p><a class="text-link" href="/uslugi">Посмотреть услуги</a></div>
-      </div></section>
-      <section class="section wrap" id="uslugi">${titleBlock('Услуги', 'Что хочется сегодня?')}${directionCards()}</section>
-      <section class="care section"><div class="wrap">
-        ${titleBlock('Сервис', 'Заботимся о деталях')}
-        <div class="care-grid">
-          <article data-reveal>${icon('flower', 34)}<h3>Подберём уход</h3><p>Обсудим, какой результат вы хотите, и предложим подходящую процедуру.</p></article>
-          <article data-reveal>${icon('sparkle', 34)}<h3>Мастера учатся</h3><p>Команда регулярно повышает квалификацию и осваивает новые техники.</p></article>
-          <article data-reveal>${icon('heart', 34)}<h3>Удобное время</h3><p>Все четыре салона открыты ежедневно с 10:00 до 22:00.</p></article>
-        </div>
-      </div></section>
-      <section class="section wrap gallery-section" id="gallery">${titleBlock('Вдохновение', 'Идеи для вашего образа')}${galleryGrid()}</section>
-      <section class="section wrap gift"><div><p class="eyebrow">Подарочные сертификаты</p><h2>Подарите время для себя</h2></div><a class="button button-outline" href="/giftwowforyou">Выбрать сертификат</a></section>`,
+      <section class="section wrap" id="salony"><div class="section-bar"><h2>Наши салоны</h2><a class="text-link" href="/kontakty">Адреса на карте</a></div>${branchCards()}</section>
+      <section class="section wrap" id="uslugi"><div class="section-bar"><h2>Услуги и цены</h2></div>${directionCards()}</section>
+      <section class="section wrap" id="team"><div class="section-bar"><h2>Мастера</h2><a class="text-link" href="/mastera">Вся команда</a></div>
+        <div class="team-preview">${branches.map(b => staffCards((teams[b.slug] || []).slice(0,1), b, true)).join('')}</div></section>
+      <section class="section wrap" id="offers"><div class="section-bar"><h2>Акции</h2><a class="text-link" href="/akcii">Все предложения</a></div>${offerList()}</section>
+      <section class="about section" id="about"><div class="wrap studio-story">
+        <div class="studio-images" data-reveal>${picture('wash','Уход за волосами в салоне')}${picture('atelier','Средства для домашнего ухода за волосами')}</div>
+        <div><h2>О салонах<br>WOW FOR YOU</h2><p>Мы работаем в Петербурге больше 15 лет. За это время у нас появилось четыре салона. В каждом можно подобрать уход, сделать стрижку или записаться на маникюр.</p><a class="text-link" href="/mastera">Познакомиться с командой</a></div></div></section>
+      <section class="care section"><div class="wrap"><div class="section-bar"><h2>Для гостей</h2></div><div class="care-grid">
+        <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="${networkBooking}">Записаться</a></article>
+        <article data-reveal>${icon('clock', 42)}<h3>До десяти вечера</h3><p>Все четыре салона открыты ежедневно с 10:00 до 22:00.</p></article>
+        <article data-reveal>${icon('heart', 42)}<h3>Подарочные сертификаты</h3><p>Можно выбрать номинал и подарить визит в салон.</p><a class="text-link" href="/giftwowforyou">Выбрать сертификат</a></article>
+      </div></div></section>
+      <section class="section wrap gallery-section" id="gallery"><div class="section-bar"><h2>Работы мастеров</h2></div>${galleryGrid()}</section>
+      <section class="section wrap" id="addresses"><div class="section-bar"><h2>Салоны на карте</h2><a class="text-link" href="/kontakty">Все контакты</a></div>${salonMap()}</section>`,
   });
 }
 
@@ -191,7 +186,7 @@ function catalogFallback(branch, groups) {
     '</div></details>').join('');
 }
 
-export function branchPage(branch, groups = []) {
+export function branchPage(branch, groups = [], staff = []) {
   const otherBranches = branches.filter((item) => item !== branch);
   const description = 'Салон красоты WOW FOR YOU, Санкт-Петербург, ' + branch.address + ', м. ' + branch.metro + '. Услуги и цены, мастера, часы работы и онлайн-запись.';
   return shell({
@@ -204,32 +199,26 @@ export function branchPage(branch, groups = []) {
       ],
     }] },
     body: `
-      <div class="wrap crumb"><a href="/">Главная</a><span>/</span><a href="/#salony">Салоны</a><span>/</span><span>${branch.name}</span></div>
-      <section class="hero branch-hero wrap">
-        <div class="hero-copy"><p class="eyebrow">Салон красоты · м. ${branch.metro}</p><h1>${branch.name}</h1>
-          <p class="hero-intro">${branch.address}<br>${branch.district} · ${hours}</p>
-          <div class="hero-actions">${book(branch)}<a class="button button-outline" href="${tel(branch.phone)}">${icon('phone', 18)}Позвонить</a></div>
-        </div>
-        <div class="hero-photo" style="--photo-position:${branch.position}">${picture(branch.slug, 'Интерьер салона WOW FOR YOU ' + branch.name.toLowerCase(), 'hero-image', true)}</div>
-      </section>
+      <section class="salon-cover"><div class="salon-cover-photo">${picture(branch.slug, 'Интерьер салона ' + branch.name.toLowerCase(), '', true)}</div>
+        <div class="wrap salon-cover-content"><a class="back-salons" href="/#salony">← Все салоны</a><div>
+          <p>Салон WOW FOR YOU</p><h1>${branch.name}</h1><p class="salon-address">${branch.address} · м. ${branch.metro}</p>
+          <div class="cover-actions">${book(branch)}<a href="${tel(branch.phone)}">${icon('phone', 17)} Позвонить</a></div></div></div></section>
       <nav class="wrap branch-nav" aria-label="Разделы салона"><a href="#price">Услуги и цены</a><a href="#masters">Мастера</a><a href="#branch-gallery">Фото</a><a href="#location">Адрес и карта</a></nav>
-      <section class="section wrap" id="price">${titleBlock('Прайс салона', 'Услуги и цены')}
-        <div data-catalog="${branch.slug}" data-booking="${branch.booking}">
-          <div data-services>${catalogFallback(branch, groups)}</div>
-        </div>
-      </section>
-      <section class="section care" id="masters"><div class="wrap">
-        ${titleBlock('Команда', 'Мастера салона')}
-        <div data-staff="${branch.slug}"><p class="catalog-note">Администратор подскажет, кто из мастеров принимает на нужную услугу.</p><a class="button button-outline" href="${tel(branch.phone)}">${icon('phone', 18)}Позвонить в салон</a></div>
-      </div></section>
-      <section class="section wrap" id="branch-gallery">${titleBlock('Фото', 'Салон и идеи для образа')}<div class="gallery-grid branch-gallery">${picture(branch.slug, 'Интерьер салона ' + branch.name.toLowerCase())}${gallery.slice(0, 3).map((item) => picture(item.image, item.label)).join('')}</div></section>
       <section class="section wrap location" id="location">
         <div class="location-copy">${titleBlock('Контакты салона', 'Как нас найти')}
           <ul class="location-list"><li>${icon('pin')}<span>Санкт-Петербург, ${branch.address}<small>м. ${branch.metro}</small></span></li><li>${icon('clock')}<span>${hours}</span></li><li>${icon('phone')}<a href="${tel(branch.phone)}">${branch.phone}</a></li></ul>
           <a class="button button-outline" href="${branch.map}">Построить маршрут</a>
         </div>
-        <div class="map" data-map="${branch.latitude},${branch.longitude}"><div class="map-fallback">${icon('pin', 38)}<strong>${branch.address}</strong><button class="button button-outline" type="button" data-map-open>Показать карту</button><a class="text-link" href="${branch.map}">Яндекс Карты</a></div></div>
+        ${salonMap([branch])}
       </section>
+      <section class="section wrap" id="masters"><div class="section-bar"><h2>Мастера салона</h2><a class="text-link" href="/mastera">Вся команда</a></div>
+        <div data-staff="${branch.slug}">${branchTeam(staff, branch)}</div></section>
+      <section class="section wrap" id="price">${'<div class="section-bar"><h2>Услуги и цены</h2></div>'}
+        <div data-catalog="${branch.slug}" data-booking="${branch.booking}">
+          <div data-services>${catalogFallback(branch, groups)}</div>
+        </div>
+      </section>
+      <section class="section wrap" id="branch-gallery">${titleBlock('Фото', 'Салон и идеи для образа')}<div class="gallery-grid branch-gallery">${picture(branch.slug, 'Интерьер салона ' + branch.name.toLowerCase())}${gallery.slice(0, 3).map((item) => picture(item.image, item.label)).join('')}</div></section>
       <section class="section wrap others"><div><p class="eyebrow">Другие адреса</p><h2>Салоны WOW FOR YOU</h2></div><div>${otherBranches.map((item) => '<a href="' + branchPath(item) + '">' + item.name + '<small>' + item.address + '</small></a>').join('')}</div></section>`,
   });
 }
@@ -250,7 +239,7 @@ export function servicePage(direction) {
     body: `<div class="wrap crumb"><a href="/">Главная</a><span>/</span><a href="/uslugi">Услуги и цены</a></div>
     <section class="hero branch-hero wrap"><div class="hero-copy"><p class="eyebrow">Услуги WOW FOR YOU</p><h1>${direction.heading}</h1><p class="hero-intro">${direction.summary}</p><div class="hero-actions">${book()}</div></div><div class="hero-photo">${picture(direction.image, direction.title, 'hero-image', true)}</div></section>
     <section class="section wrap">${titleBlock('Услуги', 'Что можно выбрать')}<ul class="direction-list">${direction.details.map((detail) => '<li>' + detail + '</li>').join('')}</ul></section>
-    <section class="section wrap">${titleBlock('Цены и свободное время', 'Выберите удобный салон')}<ul class="book-list direction-branches">${branches.map((branch) => '<li><a href="' + branchPath(branch) + '#price"><span><strong>' + branch.name + '</strong><small>' + branch.address + '</small></span>' + icon('calendar', 20) + '</a></li>').join('')}</ul></section>`,
+    <section class="section wrap">${titleBlock('Цены и свободное время', 'Выберите удобный салон')}<ul class="book-list direction-branches">${branches.map((branch) => '<li><a href="' + branchPath(branch) + '?direction=' + direction.slug + '#price"><span><strong>' + branch.name + '</strong><small>' + branch.address + '</small></span>' + icon('calendar', 20) + '</a></li>').join('')}</ul></section>`,
   });
 }
 
@@ -268,4 +257,33 @@ export function missingPage() {
     path: '/', noindex: true,
     body: '<section class="simple-page wrap"><h1>Страница не найдена</h1><p>Вы можете вернуться на главную или записаться в один из салонов.</p><div class="hero-actions"><a class="button button-outline" href="/">На главную</a>' + book() + '</div></section>',
   });
+}
+
+export function contactsPage() {
+  return shell({title: 'Контакты и адреса салонов | WOW FOR YOU', path: '/kontakty', description: 'Четыре салона WOW FOR YOU в Санкт-Петербурге на карте. Телефоны, станции метро, часы работы и маршруты.',
+    body: `<section class="simple-page wrap"><p class="eyebrow">Санкт-Петербург</p><h1>Контакты</h1></section><section class="wrap contacts-layout">${salonMap()}${contactList()}</section>`});
+}
+
+export function teamPage(teams) {
+  return shell({title: 'Мастера салонов красоты | WOW FOR YOU', path:'/mastera', description:'Мастера WOW FOR YOU по филиалам. Фотографии, специализация и онлайн-запись к выбранному мастеру.',
+    body: `<section class="simple-page wrap"><h1>Наши мастера</h1><nav class="team-nav" aria-label="Выбрать команду салона">${branches.map(b => '<a href="#team-' + b.slug + '">' + b.name + '</a>').join('')}</nav></section>
+      ${branches.map(b => `<section class="section wrap" id="team-${b.slug}"><div class="section-bar"><h2>${b.name}</h2><a class="text-link" href="/${b.slug}">О салоне</a></div>${staffCards(teams[b.slug],b)}</section>`).join('')}`});
+}
+
+export function offersPage(prices = {}) {
+  const byBranch = branches.map(b => {
+    const items = (prices[b.slug] || []).filter(g => /акции/i.test(g.title)).flatMap(g => g.services);
+    if (!items.length) return '';
+    return '<section class="section wrap" id="offers-' + b.slug + '"><div class="section-bar"><h2>' + b.name + '</h2></div>' +
+      items.map(item => '<div class="service-row"><span>' + escape(item.title) + '</span><span class="price">' + escape(item.priceLabel) +
+      '</span><a class="button button-outline" href="' + escape(item.booking) + '" aria-label="' + escape('Записаться: ' + item.title) + '">Записаться</a></div>').join('') + '</section>';
+  }).join('');
+
+  return shell({title:'Акции и бонусы | WOW FOR YOU', path:'/akcii', description:'Предложения для новых и постоянных гостей салонов WOW FOR YOU. Кешбэк, календарь акций и условия участия.',
+    body:`<section class="simple-page wrap"><h1>Акции и бонусы</h1></section><section class="section wrap">${offerList()}<div class="offer-more"><a class="text-link" href="/newclients">Все предложения для новых гостей</a><a class="text-link" href="/salesandbonus">Правила акций и бонусов</a></div></section>${byBranch}`});
+}
+
+export function cookiesPage() {
+  return shell({title:'Файлы cookie | WOW FOR YOU', path:'/cookies', description:'Как сайт салонов WOW FOR YOU запоминает выбор посетителя и какие внешние сервисы использует.',
+    body:'<section class="simple-page wrap cookie-policy"><h1>Файлы cookie</h1><p>Когда вы нажимаете «Понятно», сайт на шесть месяцев сохраняет небольшой файл cookie. Он запоминает, что вы уже видели уведомление.</p><p>Вы можете удалить этот файл через настройки браузера. При следующем посещении уведомление появится снова.</p><p>Карту загружает OpenStreetMap. Фотографии мастеров и форма онлайн-записи предоставлены YCLIENTS. При обращении к этим сервисам браузер передаёт им технические данные запроса.</p><a class="text-link" href="/politica">Политика конфиденциальности салона</a></section>'});
 }

@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
-export async function exportPages({ directory, basePath, pages, assets, redirects, priceSnapshots }) {
+export async function exportPages({ directory, basePath, pages, assets, redirects, priceSnapshots, staffSnapshots = {} }) {
   if (!/^(?:\/[A-Za-z0-9._-]+)*\/?$/.test(basePath) || basePath.split('/').some((part) => part === '.' || part === '..')) {
     throw new Error('Invalid GitHub Pages base path');
   }
@@ -37,7 +37,7 @@ export async function exportPages({ directory, basePath, pages, assets, redirect
     outputs.push(put(pathname.slice(1), Buffer.from(encoded, 'base64')));
   }
   for (const [slug, groups] of Object.entries(priceSnapshots)) {
-    outputs.push(put('catalog/' + slug + '.json', JSON.stringify({ available: true, groups, staff: [] }) + '\n'));
+    outputs.push(put('catalog/' + slug + '.json', JSON.stringify({ available: true, groups, staff: staffSnapshots[slug] || [] }) + '\n'));
   }
   outputs.push(put('.nojekyll', ''));
   await Promise.all(outputs);
