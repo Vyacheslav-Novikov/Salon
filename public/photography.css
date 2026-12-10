@@ -1,0 +1,36 @@
+.person-photo,
+.staff-photo {
+  display: grid;
+  place-items: center;
+  background: #eae1d9;
+  overflow: hidden;
+}
+
+.person-photo img,
+.staff-photo img {
+  object-position: center 32%;
+}
+
+.person-photo img:not([srcset]) {
+  max-width: 50px;
+  max-height: 50px;
+}
+
+@media (min-width: 720px) {
+  .salon-cover {
+    background: #463a33;
+  }
+
+  .salon-cover .salon-cover-photo {
+    inset: 0 0 0 auto;
+    width: min(54%, var(--room-limit));
+  }
+
+  .salon-cover-photo::after {
+    background: linear-gradient(90deg, #463a33, #463a332b 18%, transparent 40%);
+  }
+
+  .salon-cover-content {
+    min-height: clamp(370px, 34vw, 470px);
+  }
+}

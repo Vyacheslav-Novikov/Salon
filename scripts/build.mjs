@@ -4,7 +4,9 @@ import { extname, join } from 'node:path';
 import { exportPages } from './export-pages.mjs';
 import { branches, directions, legacyPaths, legacyRedirects, networkBooking, origin } from '../src/data.mjs';
 import { availableStaff, widgetPriceGroups } from '../src/yclients.mjs';
-import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, teamPage } from '../src/pages.mjs';
+import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, promotionDetailPage, teamPage } from '../src/pages.mjs';
+
+import { promotionDetails } from '../src/promotions.mjs';
 
 const pages = {
   '/kontakty': contactsPage(),
@@ -27,10 +29,11 @@ for (const branch of branches) {
 pages['/'] = homePage(staffSnapshots);
 pages['/mastera'] = teamPage(staffSnapshots);
 pages['/akcii'] = offersPage(priceSnapshots);
+for (const [slug, detail] of Object.entries(promotionDetails)) pages['/' + slug] = promotionDetailPage(slug, detail);
 for (const service of directions) pages['/' + service.slug] = servicePage(service);
 
 const legacyHost = 'https://project4327755.tilda.ws/';
-const legacyTargets = Object.fromEntries(legacyPaths.map((path) => ['/' + path, new URL(path, legacyHost).href]));
+const legacyTargets = Object.fromEntries(legacyPaths.filter(path => !Object.hasOwn(pages, '/' + path)).map((path) => ['/' + path, new URL(path, legacyHost).href]));
 const redirects = { ...legacyTargets, ...legacyRedirects };
 const paths = Object.keys(pages).filter((path) => path !== '/404' && path !== '/zapis');
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -39,6 +42,7 @@ const catalogBranches = branches.map(({ slug, company, booking }) => ({ slug, co
 
 const types = {
   '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.webp': 'image/webp',

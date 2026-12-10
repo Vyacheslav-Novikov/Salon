@@ -1011,7 +1011,13 @@
       "id": 5377476,
       "name": "Виктория Ромашина",
       "specialization": "Стилист парикмахер",
-      "avatar": "https://assets.yclients.com/masters/sm/5/52/52c3bec987fb99b_20260701172659.png"
+      "avatar": "https://assets.yclients.com/masters/sm/5/52/52c3bec987fb99b_20260701172659.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/f/fb/fbcb32a2bf0774e_20260701172659.png",
+      "portrait": {
+        "file": "5377476-08df5da3c2f3.webp",
+        "width": 576,
+        "height": 576
+      }
     },
     {
       "id": 6064101,
@@ -1023,37 +1029,73 @@
       "id": 3387591,
       "name": "Юлия Зверева",
       "specialization": "Косметолог с медицинским образованием, в профессии с 2018 года. Окончила Карагандинский высший медицинский колледж и Академию Эколь. Выполняет уходовые процедуры, чистки, пилинги и восстановление кожи.",
-      "avatar": "https://assets.yclients.com/masters/sm/5/58/58a6534cba1cc66_20250829205323.png"
+      "avatar": "https://assets.yclients.com/masters/sm/5/58/58a6534cba1cc66_20250829205323.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/b/b9/b9e4e8cf2011cf2_20250829205323.png",
+      "portrait": {
+        "file": "3387591-f6390089486c.webp",
+        "width": 228,
+        "height": 228
+      }
     },
     {
       "id": 5362074,
       "name": "Марина Миндубаева",
       "specialization": "Косметолог",
-      "avatar": "https://assets.yclients.com/masters/sm/5/56/56de80db71deaea_20260622103745.png"
+      "avatar": "https://assets.yclients.com/masters/sm/5/56/56de80db71deaea_20260622103745.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/6/6a/6a420d7412a06a6_20260622103745.png",
+      "portrait": {
+        "file": "5362074-1e9e4e898755.webp",
+        "width": 784,
+        "height": 784
+      }
     },
     {
       "id": 3668785,
       "name": "Анжелика Кабринская",
       "specialization": "Мастер по наращиванию ресниц. Выполняет все виды наращивания: от классического до гиперобъемного. Создает выразительный взгляд с безупречной посадкой и комфортом для клиента.",
-      "avatar": "https://assets.yclients.com/masters/sm/2/2d/2dca6732aacbb4c_20250618110435.png"
+      "avatar": "https://assets.yclients.com/masters/sm/2/2d/2dca6732aacbb4c_20250618110435.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/7/74/748043e59f1619c_20250618110436.png",
+      "portrait": {
+        "file": "3668785-288ff5fd886a.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 4290477,
       "name": "Мария Елгина",
       "specialization": "Мастер по наращиванию ресниц",
-      "avatar": "https://assets.yclients.com/masters/sm/c/cb/cb5bef07fad81d9_20250910103055.png"
+      "avatar": "https://assets.yclients.com/masters/sm/c/cb/cb5bef07fad81d9_20250910103055.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/5/51/5154c9ae08339af_20250910103055.png",
+      "portrait": {
+        "file": "4290477-cd088b2485a4.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5113641,
       "name": "Виктория Снисарь",
       "specialization": "Brow-мастер",
-      "avatar": "https://assets.yclients.com/masters/sm/4/4e/4e048dd87c1cc51_20260501225512.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/4e/4e048dd87c1cc51_20260501225512.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/9/92/927302170d0394f_20260501225513.png",
+      "portrait": {
+        "file": "5113641-733dd19a59e6.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5000999,
       "name": "Ветчикова Маргарита",
       "specialization": "Массажист",
-      "avatar": "https://assets.yclients.com/masters/sm/0/03/039c8254835bb8c_20260323124636.png"
+      "avatar": "https://assets.yclients.com/masters/sm/0/03/039c8254835bb8c_20260323124636.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/e/ee/ee2ff0027244860_20260323124636.png",
+      "portrait": {
+        "file": "5000999-b7b84f764b9b.webp",
+        "width": 768,
+        "height": 768
+      }
     },
     {
       "id": 6061521,
@@ -1083,19 +1125,37 @@
       "id": 4224952,
       "name": "Мадина Нефедова",
       "specialization": "Стилист по маникюру и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/0/0a/0a782a3b1c5d645_20251023195358.png"
+      "avatar": "https://assets.yclients.com/masters/sm/0/0a/0a782a3b1c5d645_20251023195358.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/4/48/4804aa693019c1c_20251023195359.png",
+      "portrait": {
+        "file": "4224952-50dccd758bb1.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 4437183,
       "name": "Дарья Трифачева",
       "specialization": "Стилист по маникюру и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/6/6f/6fe564d7f26079e_20251023195305.png"
+      "avatar": "https://assets.yclients.com/masters/sm/6/6f/6fe564d7f26079e_20251023195305.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/e/e8/e8b42a4dd4b528b_20251023195306.png",
+      "portrait": {
+        "file": "4437183-35c7f8ae2cf5.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5083689,
       "name": "Зарина Ёрматова",
       "specialization": "Топ- стилист  по маникюру и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/1/1e/1e1063c6e446f0a_20260318102503.png"
+      "avatar": "https://assets.yclients.com/masters/sm/1/1e/1e1063c6e446f0a_20260318102503.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/0/0d/0d8390f85b2e6f4_20260318102504.png",
+      "portrait": {
+        "file": "5083689-0d0be9d178c5.webp",
+        "width": 576,
+        "height": 576
+      }
     }
   ]
 }

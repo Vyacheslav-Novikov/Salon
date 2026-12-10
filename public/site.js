@@ -42,18 +42,6 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (!motion.matches && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.add('revealed');
-      observer.unobserve(target);
-    }
-  }, { threshold: .1 });
-  for (const element of document.querySelectorAll('[data-reveal]')) observer.observe(element);
-}
-
 const cookieNotice = document.querySelector('[data-cookie-notice]');
 if (cookieNotice && !document.cookie.split('; ').includes('wow_notice=1')) {
   cookieNotice.hidden = false;
@@ -73,18 +61,24 @@ if (cover && 'IntersectionObserver' in window) {
   }).observe(cover);
 }
 
-const mapElement = document.querySelector('.salon-map');
-if (mapElement) {
-  const initialize = () => import('./salon-map.js').then(({ showMap }) => showMap(mapElement)).catch(() => {
-    mapElement.textContent = 'Карту можно открыть по ссылке на адрес салона.';
-    mapElement.nextElementSibling.hidden = false;
-  });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { observer.disconnect(); initialize(); }
-    }, {rootMargin: '350px'});
-    observer.observe(mapElement);
-  } else initialize();
+const mapFrame = document.querySelector('iframe[data-map]');
+if (mapFrame) {
+  const mapLink = mapFrame.parentElement.querySelector('.map-external');
+  const views = document.querySelectorAll('[data-map-view]');
+  for (const link of views) {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (mapFrame.src !== link.dataset.mapView) mapFrame.src = link.dataset.mapView;
+      mapFrame.title = 'Яндекс Карты. ' + link.dataset.mapLabel;
+      mapLink.href = link.href;
+      for (const filter of document.querySelectorAll('.map-filters a')) {
+        if (filter.dataset.mapView === link.dataset.mapView) filter.setAttribute('aria-current', 'true');
+        else filter.removeAttribute('aria-current');
+      }
+      if (link.hasAttribute('data-locate')) mapFrame.scrollIntoView({block: 'center', behavior: 'instant'});
+    });
+  }
 }
 
 function node(tag, className, text) {
@@ -210,10 +204,20 @@ function renderStaff(container, staff) {
     if (master.avatar) {
       const photo = node('div', 'staff-photo');
       const img = node('img');
-      img.src = master.avatar;
-      img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
+      if (master.portrait) {
+        img.srcset = master.portrait.url + ' 1x';
+        img.style.maxWidth = Math.floor(master.portrait.width / 2) + 'px';
+        img.style.maxHeight = Math.floor(master.portrait.height / 2) + 'px';
+      } else {
+        img.addEventListener('load', () => {
+          img.style.maxWidth = Math.floor(img.naturalWidth / 2) + 'px';
+          img.style.maxHeight = Math.floor(img.naturalHeight / 2) + 'px';
+        }, { once: true });
+      }
+      img.src = master.avatar;
+      img.alt = '';
       photo.append(img);
       card.append(photo);
     }

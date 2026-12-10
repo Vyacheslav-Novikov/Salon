@@ -1121,37 +1121,73 @@
       "id": 3341584,
       "name": "Екатерина Толстикова",
       "specialization": "ТОП-стилист с большим опытом в парикмахерском искусстве. Специализируется на стрижках, окрашиваниях и уходах. Создаёт стильные образы с идеальной техникой.",
-      "avatar": "https://assets.yclients.com/masters/sm/4/43/43388ad8729f6c3_20241205232950.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/43/43388ad8729f6c3_20241205232950.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/f/fb/fb996dc10a1ca76_20241205232950.png",
+      "portrait": {
+        "file": "3341584-0bc1affce13e.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3425752,
       "name": "Александра Шаталина",
       "specialization": "Cтилист парикмахерского зала, проходила обучение в Москве и Санкт-Петербурге у лидеров парикмахерского искусства. Выполняет окрашивания, стрижки и уходы. Работает точно и по современным техникам.",
-      "avatar": "https://assets.yclients.com/masters/sm/4/4c/4cfd9364851aa9b_20241102014136.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/4c/4cfd9364851aa9b_20241102014136.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/6/67/672951952fc887d_20241102014136.png",
+      "portrait": {
+        "file": "3425752-71584edeca88.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 4208937,
       "name": "Анна Лиштван",
       "specialization": "Мастер парикмахер",
-      "avatar": "https://assets.yclients.com/masters/sm/e/eb/eb9fb077204fff5_20250803234329.png"
+      "avatar": "https://assets.yclients.com/masters/sm/e/eb/eb9fb077204fff5_20250803234329.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/9/9e/9e0e1f962b36f5e_20250803234330.png",
+      "portrait": {
+        "file": "4208937-b51cd528a868.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5973585,
       "name": "Василиса Фогель",
       "specialization": "Мастер по маникюру",
-      "avatar": "https://assets.yclients.com/masters/sm/f/f1/f1c66a89553fb77_20260908170036.png"
+      "avatar": "https://assets.yclients.com/masters/sm/f/f1/f1c66a89553fb77_20260908170036.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/f/fd/fde5c5deacde3f9_20260908170037.png",
+      "portrait": {
+        "file": "5973585-462b3a0d6262.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3139710,
       "name": "Анна Щегоцька",
       "specialization": "Стилист по маникюру и педикюру с профессиональной подготовкой. Выполняет комбинированные техники и дизайн. Создаёт чистый и стойкий результат.",
-      "avatar": "https://assets.yclients.com/masters/sm/1/1b/1bf4162383399a3_20241102014250.png"
+      "avatar": "https://assets.yclients.com/masters/sm/1/1b/1bf4162383399a3_20241102014250.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/3/3a/3a5661ba0044ed0_20241102014250.png",
+      "portrait": {
+        "file": "3139710-65d74777a62a.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3744562,
       "name": "Ольга Соколова",
       "specialization": "Стилист по маникюру и педикюру с профессиональной подготовкой. Работает в классических и современных техниках. Обеспечивает чистоту, стойкость и комфорт.",
-      "avatar": "https://assets.yclients.com/masters/sm/f/f9/f947a153462cb9e_20250326132242.png"
+      "avatar": "https://assets.yclients.com/masters/sm/f/f9/f947a153462cb9e_20250326132242.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/5/52/52f06a07fec39ef_20250326132243.png",
+      "portrait": {
+        "file": "3744562-2e0b990c724a.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 6170133,
@@ -1163,31 +1199,61 @@
       "id": 4274976,
       "name": "Алена Галигина",
       "specialization": "Мастер по маникюру и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/3/3c/3c4bed3d24b186e_20250912111228.png"
+      "avatar": "https://assets.yclients.com/masters/sm/3/3c/3c4bed3d24b186e_20250912111228.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/1/1f/1f075485fd4480d_20250912111228.png",
+      "portrait": {
+        "file": "4274976-5736a344cc34.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5041653,
       "name": "Анна Згода",
       "specialization": "Мастер маникюра и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/a/a9/a96f3022482d082_20260320111100.png"
+      "avatar": "https://assets.yclients.com/masters/sm/a/a9/a96f3022482d082_20260320111100.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/0/00/00d59f144acd0e5_20260320111100.png",
+      "portrait": {
+        "file": "5041653-14bdfee6a728.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5784093,
       "name": "Анара Кенешбекова",
       "specialization": "Мастер маникюра и педикюра",
-      "avatar": "https://assets.yclients.com/masters/sm/9/95/95e0b9e206031cb_20260910193932.png"
+      "avatar": "https://assets.yclients.com/masters/sm/9/95/95e0b9e206031cb_20260910193932.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/6/64/64e58ad5a07ba8d_20260910193933.png",
+      "portrait": {
+        "file": "5784093-d7b5c0f77627.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3301514,
       "name": "Светлана Маркова",
       "specialization": "Специалист по оформлению взгляда с опытом с 2020 года. Выполняет восстановление, окрашивание и уход за бровями. Создаёт выразительный и ухоженный результат.",
-      "avatar": "https://assets.yclients.com/masters/sm/a/af/af3c468f62e233a_20241205232441.png"
+      "avatar": "https://assets.yclients.com/masters/sm/a/af/af3c468f62e233a_20241205232441.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/9/9e/9e366508b2baa7f_20241205232442.png",
+      "portrait": {
+        "file": "3301514-38c40001c594.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3539172,
       "name": "Екатерина Шуткова",
       "specialization": "Специалист по оформлению взгляда и перманентному макияжу бровей. Выполняет окрашивание, коррекцию и ламинирование. При перманентном макияже использует пудровую технику и мягкие растушёвки. Создаёт естественный, стойкий результат.",
-      "avatar": "https://assets.yclients.com/masters/sm/2/24/249d8e3fcd1575c_20241205232132.png"
+      "avatar": "https://assets.yclients.com/masters/sm/2/24/249d8e3fcd1575c_20241205232132.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/f/f5/f5e0595b95ce609_20241205232133.png",
+      "portrait": {
+        "file": "3539172-48dc781bd699.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 6494510,
@@ -1199,31 +1265,61 @@
       "id": 4942603,
       "name": "Алеся Петрова",
       "specialization": "Косметолог",
-      "avatar": "https://assets.yclients.com/masters/sm/b/be/becb30085c8b68c_20260121120303.png"
+      "avatar": "https://assets.yclients.com/masters/sm/b/be/becb30085c8b68c_20260121120303.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/c/cc/cc855c560dd5c41_20260121120304.png",
+      "portrait": {
+        "file": "4942603-9fa10dbb08e4.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3339196,
       "name": "Роза Новрузова",
       "specialization": "Косметолог с медицинским образованием. Прошла обучение в Cosmo Planet по коррекции губ, нитям и массажу. Работает с кожей бережно, с упором на результат.",
-      "avatar": "https://assets.yclients.com/masters/sm/3/37/371d3547e5bb0ca_20241205232322.png"
+      "avatar": "https://assets.yclients.com/masters/sm/3/37/371d3547e5bb0ca_20241205232322.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/1/1a/1ab1cefea8e4206_20241205232323.png",
+      "portrait": {
+        "file": "3339196-5c194cdc120d.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5066823,
       "name": "Екатерина Мариупольская",
       "specialization": "Специалист по массажу",
-      "avatar": "https://assets.yclients.com/masters/sm/6/60/60731d1fa18a50a_20260316194311.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/6/60/60731d1fa18a50a_20260316194311.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/d/d2/d259a626995d860_20260316194312.jpeg",
+      "portrait": {
+        "file": "5066823-d9809bb60227.webp",
+        "width": 600,
+        "height": 800
+      }
     },
     {
       "id": 5577381,
       "name": "Дарья Касьян",
       "specialization": "Специалист по массажу",
-      "avatar": "https://assets.yclients.com/masters/sm/4/49/49171d60d7f421d_20260710112916.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/49/49171d60d7f421d_20260710112916.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/6/6f/6ff60c19cac93f1_20260710112916.png",
+      "portrait": {
+        "file": "5577381-e6e613ab0579.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3099463,
       "name": "Екатерина Щербакова",
       "specialization": "Топ-специалист Массажист с опытом с 2014 года, обучение в топовой школе СПб. Владеет широким спектром техник — от релакса до скульптурного массажа. Работает точно под задачи клиента.",
-      "avatar": "https://assets.yclients.com/masters/sm/8/85/85e2f1fd3a07298_20241205232741.png"
+      "avatar": "https://assets.yclients.com/masters/sm/8/85/85e2f1fd3a07298_20241205232741.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/5/56/5699ba6ddea2eee_20241205232741.png",
+      "portrait": {
+        "file": "3099463-999afac6cab8.webp",
+        "width": 800,
+        "height": 800
+      }
     }
   ]
 }

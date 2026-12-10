@@ -95,3 +95,35 @@ test('contacts, offers, cookie information and teams have standalone pages', asy
   assert.ok(offers.includes('href="/calendar"'));
   assert.match(team, /<img src="https:\/\/assets\.yclients\.com\/masters\//);
 });
+
+test('embeds Russian Yandex maps with the four branch points and individual branch views', async () => {
+  for (const [path, points] of [['/', branches], ['/kontakty', branches], ...branches.map(branch => ['/' + branch.slug, [branch]])]) {
+    const html = await (await request(path)).text();
+    const iframe = html.match(/<iframe class="salon-map"[^>]+>/)?.[0];
+    assert.ok(iframe, path);
+    const url = new URL(iframe.match(/src="([^"]+)"/)[1].replaceAll('&amp;', '&'));
+    assert.equal(url.origin + url.pathname, 'https://yandex.ru/map-widget/v1/');
+    assert.equal(url.searchParams.get('lang'), 'ru_RU');
+    assert.deepEqual(url.searchParams.get('pt').split('~').map(item => item.split(',').slice(0,2).join(',')), points.map(b => `${b.longitude},${b.latitude}`));
+    assert.doesNotMatch(html, /OpenStreetMap|Leaflet/i);
+  }
+});
+
+test('serves every promotion and the published rules for each location locally', async () => {
+  for (const slug of ['cashback', 'salesandbonus', 'salesclients', 'newclients', 'calendar', 'salesmonths']) {
+    const res = await request('/' + slug);
+    assert.equal(res.status, 200, slug);
+    const html = await res.text();
+    assert.match(html, /class="offer-detail"/);
+    assert.doesNotMatch(html.match(/<main[^>]*>([\s\S]+?)<\/main>/)[1], /tilda\.ws/i);
+    assert.doesNotMatch(html, /[–—]/);
+  }
+  const rules = await (await request('/salesandbonus')).text();
+  for (const branch of branches) {
+    const path = '/conditions/' + branch.slug + '.pdf';
+    assert.ok(rules.includes('href="' + path + '"'));
+    const pdf = await request(path);
+    assert.equal(pdf.headers.get('Content-Type'), 'application/pdf');
+    assert.equal((await pdf.text()).slice(0,5), '%PDF-');
+  }
+});

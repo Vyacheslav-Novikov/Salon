@@ -1191,91 +1191,181 @@
       "id": 18354,
       "name": "Надежда Сазыкина",
       "specialization": "Топ-стилист по стрижкам, окрашиваниям и уходу за волосами. С 2005 года в  обучение в центре GOLDWELL и на десятках профильных семинаров.",
-      "avatar": "https://assets.yclients.com/masters/sm/4/4e/4e86f2378ae1637_20211206213002.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/4e/4e86f2378ae1637_20211206213002.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/1/12/1214bd6314732b9_20211206213002.png",
+      "portrait": {
+        "file": "18354-ca4467f30c76.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 4987478,
       "name": "Анастасия Кузнецова",
       "specialization": "Стилист парикмахерского зала",
-      "avatar": "https://assets.yclients.com/masters/sm/9/9e/9e80ed76e52526f_20260320163646.png"
+      "avatar": "https://assets.yclients.com/masters/sm/9/9e/9e80ed76e52526f_20260320163646.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/1/1b/1b3229e55c17352_20260320163647.png",
+      "portrait": {
+        "file": "4987478-38bbdf7abb51.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 6074022,
       "name": "Алена Ливандовская",
       "specialization": "Мастер парикмахер",
-      "avatar": "https://assets.yclients.com/masters/sm/7/71/719ad188f1d6d99_20261005163358.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/7/71/719ad188f1d6d99_20261005163358.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/8/8f/8fa40e356bb121e_20261005163358.jpeg",
+      "portrait": {
+        "file": "6074022-bdb8ae2be581.webp",
+        "width": 600,
+        "height": 800
+      }
     },
     {
       "id": 3478043,
       "name": "Ульяна Афанасьева",
       "specialization": "Мастер парикмахер, выпускница Академии Май, прошла базовый курс и повышение квалификации. Сильна в укладках и окрашиваниях, работает с душой и вниманием к деталям.",
-      "avatar": "https://assets.yclients.com/masters/sm/5/50/500119a2529886f_20241016150045.png"
+      "avatar": "https://assets.yclients.com/masters/sm/5/50/500119a2529886f_20241016150045.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/5/58/58dc6ae6964a2b7_20241016150046.png",
+      "portrait": {
+        "file": "3478043-48ff137833f0.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 5117874,
       "name": "Тамара Штейн",
       "specialization": "Мастер парикмахер",
-      "avatar": "https://assets.yclients.com/masters/sm/1/16/1697f79a5280850_20260328143648.png"
+      "avatar": "https://assets.yclients.com/masters/sm/1/16/1697f79a5280850_20260328143648.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/4/42/42269053c750590_20260328143649.png",
+      "portrait": {
+        "file": "5117874-47cfc834b6e6.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 18352,
       "name": "Айнет Миклина",
       "specialization": "ТОП-специалист по перманентному макияжу с 2012 года, более 70 обучений. Профессионал в перманенте, оформлении взгляда и эпиляции.",
-      "avatar": "https://assets.yclients.com/masters/sm/f/f1/f128885b0cda4ac_20170521125651.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/f/f1/f128885b0cda4ac_20170521125651.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/3/34/34e0d88533be00f_20170521125651.jpeg",
+      "portrait": {
+        "file": "18352-04415e1249e0.webp",
+        "width": 380,
+        "height": 600
+      }
     },
     {
       "id": 5839371,
       "name": "Людмила Черезова",
       "specialization": "Косметолог",
-      "avatar": "https://assets.yclients.com/masters/sm/7/70/70cc01e39f46441_20261205131553.png"
+      "avatar": "https://assets.yclients.com/masters/sm/7/70/70cc01e39f46441_20261205131553.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/4/49/496db1ab3dcfda0_20261205131554.png",
+      "portrait": {
+        "file": "5839371-eb2afb2a3bfa.webp",
+        "width": 600,
+        "height": 800
+      }
     },
     {
       "id": 4219919,
       "name": "Алина Левицкая",
       "specialization": "Мастер по маникюру и педикюру",
-      "avatar": "https://assets.yclients.com/masters/sm/2/24/242632bbfd694d8_20251020153435.png"
+      "avatar": "https://assets.yclients.com/masters/sm/2/24/242632bbfd694d8_20251020153435.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/9/9f/9f54ecc32adbd06_20251020153436.png",
+      "portrait": {
+        "file": "4219919-9a85ca932bdc.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 259324,
       "name": "Ольга Кузнецова",
       "specialization": "Эксперт по маникюру, педикюру и подологии с опытом более 8 лет. Дипломированный инструктор с педагогическим образованием",
-      "avatar": "https://assets.yclients.com/masters/sm/b/b8/b89ed724e4cf474_20261008150651.png"
+      "avatar": "https://assets.yclients.com/masters/sm/b/b8/b89ed724e4cf474_20261008150651.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/1/1e/1ed7dc867bc527e_20261008150652.png",
+      "portrait": {
+        "file": "259324-8fb6d3e5d58d.webp",
+        "width": 796,
+        "height": 796
+      }
     },
     {
       "id": 1506742,
       "name": "Анна Кузнецова",
       "specialization": "Топ-стилист маникюра и педикюра, победитель профессиональных конкурсов. Специалист по всем видам маникюра и педикюра, включая медицинский.",
-      "avatar": "https://assets.yclients.com/masters/sm/a/a0/a0e4e891d60eb0a_20220603095807.png"
+      "avatar": "https://assets.yclients.com/masters/sm/a/a0/a0e4e891d60eb0a_20220603095807.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/a/a4/a45cc112b22a59d_20220603095807.png",
+      "portrait": {
+        "file": "1506742-bfab3ab10f38.webp",
+        "width": 728,
+        "height": 728
+      }
     },
     {
       "id": 709420,
       "name": "Оксана Тринц",
       "specialization": "Топ-стилист, опыт с 2017 года. Регулярно повышает квалификацию. Быстрая, чёткая работа и идеальный результат каждый раз.",
-      "avatar": "https://assets.yclients.com/masters/sm/8/89/89fcf5ccc18f7b0_20261008144530.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/8/89/89fcf5ccc18f7b0_20261008144530.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/d/d0/d0dc52741ccaad2_20261008144530.jpeg",
+      "portrait": {
+        "file": "709420-f6fa8d26a005.webp",
+        "width": 532,
+        "height": 800
+      }
     },
     {
       "id": 2536272,
       "name": "Анна Чекан",
       "specialization": "Топ-стилист маникюра и педикюра с 2019 года, прошла десятки обучений. От СПА-ухода до SMART-педикюра — каждый ноготь под контролем.",
-      "avatar": "https://assets.yclients.com/masters/sm/4/46/460946638c031c1_20230410234604.png"
+      "avatar": "https://assets.yclients.com/masters/sm/4/46/460946638c031c1_20230410234604.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/5/50/50bae47183262d0_20230410234604.png",
+      "portrait": {
+        "file": "2536272-720564c3bc58.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 1830556,
       "name": "Люция Крылова",
       "specialization": "Эксперт- массажист, опыт с 2007 года. Эффект от процедур уже с первого сеанса: минус объёмы, лёгкость, энергия и подвижность.",
-      "avatar": "https://assets.yclients.com/masters/sm/e/e2/e2476226a43f127_20220606121324.png"
+      "avatar": "https://assets.yclients.com/masters/sm/e/e2/e2476226a43f127_20220606121324.png",
+      "avatar_big": "https://assets.yclients.com/masters/origin/a/a7/a7f63dcc69d2d43_20220606121324.png",
+      "portrait": {
+        "file": "1830556-913b595cab4f.webp",
+        "width": 800,
+        "height": 800
+      }
     },
     {
       "id": 3684785,
       "name": "Надежда Сычкина",
       "specialization": "Топ-специалист по массажу с опытом более 5 лет, специалист по ручному и аппаратному массажу. Работает на результат: снятие напряжения, улучшение тонуса и минус объёмы.",
-      "avatar": "https://assets.yclients.com/masters/sm/4/45/4529f183af0e909_20250228155234.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/4/45/4529f183af0e909_20250228155234.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/0/0e/0e4bb246b3a487b_20250228155234.jpeg",
+      "portrait": {
+        "file": "3684785-9b6d43393855.webp",
+        "width": 610,
+        "height": 800
+      }
     },
     {
       "id": 6173043,
       "name": "Илона Лапшина",
       "specialization": "Массажист",
-      "avatar": "https://assets.yclients.com/masters/sm/1/19/19d72327d92d610_20261029220032.jpeg"
+      "avatar": "https://assets.yclients.com/masters/sm/1/19/19d72327d92d610_20261029220032.jpeg",
+      "avatar_big": "https://assets.yclients.com/masters/origin/b/b2/b2109b9acbaa18c_20261029220033.jpeg",
+      "portrait": {
+        "file": "6173043-3f6034b9d88d.webp",
+        "width": 675,
+        "height": 800
+      }
     }
   ]
 }

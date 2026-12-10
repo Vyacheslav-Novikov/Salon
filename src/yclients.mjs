@@ -69,11 +69,15 @@ export function availableStaff(data, branch) {
     const id = numericId(item.id);
     const name = displayText(item.name);
     if (!id || !name || item.bookable === false || item.is_bookable === false) return [];
+    const portrait = item.portrait;
+    const hasLocalPhoto = portrait && new RegExp('^' + id + '-[a-f0-9]{12}\\.webp$').test(portrait.file) &&
+      numericId(portrait.width) && numericId(portrait.height);
     return [{
       id,
       name,
       role: displayText(item.specialization) || displayText(item.position?.title),
       avatar: avatarSource(item.avatar_big) || avatarSource(item.avatar),
+      ...(hasLocalPhoto ? { portrait: { url: '/media/team/' + portrait.file, width: portrait.width, height: portrait.height } } : {}),
       booking: selectedBooking(branch, 'staff', id),
     }];
   });
