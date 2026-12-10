@@ -1,0 +1,41 @@
+name: Обновление открытых прайсов
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/refresh-public-prices.yml
+      - scripts/sync-public-prices.mjs
+  schedule:
+    - cron: '27 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-public-prices
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/sync-public-prices.mjs
+      - run: node scripts/build.mjs && node --test
+      - name: Сохранить изменения цен
+        run: |
+          if git diff --quiet -- catalog; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- catalog
+          git commit -m 'Refresh public YCLIENTS prices'
+          git push
