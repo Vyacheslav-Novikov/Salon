@@ -1256,5 +1256,144 @@
       ]
     }
   ],
-  "staff": []
+  "staff": [
+    {
+      "id": 2871918,
+      "name": "Ульяна Раджабова",
+      "specialization": "Стилист, опыт с 2020 года, обучение по колористике, стрижкам, наращиванию. Выполняет сложные окрашивания, ботокс, кератин и причёски. Работает с волосами комплексно — от цвета до длины.",
+      "avatar": "https://assets.yclients.com/masters/sm/f/f2/f25a8eeb5cc994c_20241127143153.jpeg"
+    },
+    {
+      "id": 5543919,
+      "name": "Баранюк Анна",
+      "specialization": "Стилист парикмахер",
+      "avatar": "https://assets.yclients.com/masters/sm/e/e3/e38884fbccbe826_20260615171122.jpeg"
+    },
+    {
+      "id": 5095767,
+      "name": "Клипка Эльвира",
+      "specialization": "Мастер парикмахер",
+      "avatar": "https://assets.yclients.com/masters/sm/0/01/01387887feff267_20260402165248.jpeg"
+    },
+    {
+      "id": 6057600,
+      "name": "Айшат",
+      "specialization": "Мастер парикмахер",
+      "avatar": "https://assets.yclients.com/masters/sm/a/a3/a3478dd03a530d4_20261126150953.jpeg"
+    },
+    {
+      "id": 620273,
+      "name": "Юлианна Морозова",
+      "specialization": "Эксперт сети WOW For You. Опыт с 2019 года, с художественным образованием. Выполняю маникюр, педикюр и роспись любой сложности. Ногти — как арт-объект.",
+      "avatar": "https://assets.yclients.com/masters/sm/f/fc/fc76dc5d8b380d8_20241223222418.png"
+    },
+    {
+      "id": 1272262,
+      "name": "Татьяна Абатурова",
+      "specialization": "Топ-стилист, опыт с 2011 года, эксперт по SMART- и медицинскому педикюру, маникюру с покрытием и без. Работает с вросшими ногтями, грибком, мозолями. После процедуры — лёгкость и здоровые стопы.",
+      "avatar": "https://assets.yclients.com/masters/sm/b/b4/b496dfb33478b14_20250814141648.jpeg"
+    },
+    {
+      "id": 2264493,
+      "name": "Майя Минаева",
+      "specialization": "Топ-стилист по маникюру и педикюру, прошла профессиональное обучение. Выполняет комбинированные техники, покрытия и уход. Работает аккуратно, чисто и с вниманием к деталям.",
+      "avatar": "https://assets.yclients.com/masters/sm/4/45/45b7f2843771d0e_20241127143318.jpeg"
+    },
+    {
+      "id": 3902447,
+      "name": "Константиниди Румиса",
+      "specialization": "Топ-стилист маникюра и педикюра, владеет современными техниками. Специализируется на чистой и стойкой работе. Делает ногти ухоженными и эстетичными.",
+      "avatar": "https://assets.yclients.com/masters/sm/b/b2/b24b0e49eaa5e3b_20250823155854.jpeg"
+    },
+    {
+      "id": 3646222,
+      "name": "Анастасия Петрова",
+      "specialization": "Мастер с профессиональной подготовкой, выполняет маникюр и педикюр. Знает, как создать аккуратный и стойкий результат. Работает с заботой и вниманием к деталям.",
+      "avatar": "https://assets.yclients.com/masters/sm/9/90/90e66e8a7c14173_20250211213107.jpeg"
+    },
+    {
+      "id": 4862286,
+      "name": "Вертунова Дарья Сергеевна",
+      "specialization": "Мастер маникюра",
+      "avatar": "https://assets.yclients.com/masters/sm/2/21/2152785ed8b0064_20251220224545.jpeg"
+    },
+    {
+      "id": 5448228,
+      "name": "Татьяна Камалудинова",
+      "specialization": "Мастер маникюра и педикюра",
+      "avatar": "https://assets.yclients.com/masters/sm/9/9b/9bbc9bb9ccb06b1_20260623141241.jpeg"
+    },
+    {
+      "id": 4851180,
+      "name": "Хуршудян Кристина",
+      "specialization": "Мастер маникюра",
+      "avatar": "https://assets.yclients.com/masters/sm/0/00/007538438fee399_20251223212957.jpeg"
+    },
+    {
+      "id": 5447949,
+      "name": "Мудрецова Елизавета",
+      "specialization": "Мастер маникюра",
+      "avatar": "https://assets.yclients.com/masters/sm/2/22/22fe942ed633d12_20260614180430.jpeg"
+    },
+    {
+      "id": 4529184,
+      "name": "Григоришина Надежда",
+      "specialization": "Мастер маникюра и педикюра",
+      "avatar": "https://assets.yclients.com/masters/sm/9/9f/9f4fdf1fcb37156_20251014141904.jpeg"
+    },
+    {
+      "id": 629997,
+      "name": "Джамиля Муртазалиева",
+      "specialization": "Топ-косметолог с медицинским образованием и опытом с 2019 года. Помогает в лечении акне, постакне и возрастных изменений кожи.",
+      "avatar": "https://assets.yclients.com/masters/sm/4/47/4794d948f5ff18f_20250823135441.png"
+    },
+    {
+      "id": 5837841,
+      "name": "Чугунова Анастасия",
+      "specialization": "Косметолог",
+      "avatar": "https://assets.yclients.com/masters/sm/1/13/13e9de989f16bbc_20260820160803.jpeg"
+    },
+    {
+      "id": 4177488,
+      "name": "Каретникова Виктория",
+      "specialization": "Специалист по оформлению взгляда",
+      "avatar": "https://assets.yclients.com/masters/sm/5/55/555d4bc2fc9f3ce_20250724200818.jpeg"
+    },
+    {
+      "id": 6200755,
+      "name": "Рената Степанова",
+      "specialization": "Специалист по оформлению взгляда",
+      "avatar": "https://assets.yclients.com/masters/sm/b/b5/b55ee1ebac81c15_20261121105127.jpeg"
+    },
+    {
+      "id": 4290573,
+      "name": "Елгина Мария",
+      "specialization": "Специалист по наращиванию ресниц",
+      "avatar": "https://assets.yclients.com/masters/sm/1/18/1816c2106504f6d_20250909104840.jpeg"
+    },
+    {
+      "id": 2938124,
+      "name": "Кунавина Мария",
+      "specialization": "Мастер по наращиванию ресниц с опытом более 3 лет. Выполняет классическое и объёмное наращивание ресниц. Создаёт выразительный и стойкий результат.",
+      "avatar": "https://assets.yclients.com/masters/sm/4/45/452b1c4a0b3db09_20250814153023.jpeg"
+    },
+    {
+      "id": 6505025,
+      "name": "Лапшина Илона алексеевна",
+      "specialization": "Массажист",
+      "avatar": ""
+    },
+    {
+      "id": 4163577,
+      "name": "Мария Буланова",
+      "specialization": "Массажист",
+      "avatar": "https://assets.yclients.com/masters/sm/7/79/79c609707a646df_20250823130447.jpeg"
+    },
+    {
+      "id": 1013556,
+      "name": "Наталья Мостовая",
+      "specialization": "Эксперт-массажист, опыт с 2007 года, работа на результат. Минус 2–4 размера, гибкость и энергия уже после первых сеансов. Каждое движение — с пользой.",
+      "avatar": "https://assets.yclients.com/masters/sm/3/33/3373f9d823a4cdf_20241128142433.jpeg"
+    }
+  ]
 }
