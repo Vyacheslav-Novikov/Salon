@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import app from '../dist/server/index.js';
+import { branches } from '../src/data.mjs';
+import { availableStaff, selectedBooking, serviceGroups } from '../src/yclients.mjs';
+
+const preview = 'https://preview.example';
+const request = (path, host = preview) => app.fetch(new Request(host + path));
+
+test('serves the four branch pages and their booking links', async () => {
+  for (const branch of branches) {
+    const result = await request('/' + branch.slug);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('X-Robots-Tag'), 'noindex');
+    const html = await result.text();
+    assert.ok(html.includes(branch.booking));
+    assert.ok(html.includes('data-map="' + branch.latitude + ',' + branch.longitude + '"'));
+    assert.ok(html.includes('"@type":"BeautySalon"'));
+    assert.doesNotMatch(html, /[–—]/);
+  }
+});
+
+test('serves all home resources with appropriate types', async () => {
+  for (const [path, type] of [
+    ['/styles.css', 'text/css'], ['/fonts.css', 'text/css'], ['/site.js', 'text/javascript'],
+    ['/media/hero.webp', 'image/webp'], ['/media/hero-mobile.webp', 'image/webp'],
+  ]) {
+    const result = await request(path);
+    assert.equal(result.status, 200);
+    assert.ok(result.headers.get('Content-Type').startsWith(type));
+  }
+});
+
+test('sets production canonical routes and keeps legacy documents available', async () => {
+  const sitemap = await (await request('/sitemap.xml')).text();
+  assert.match(sitemap, /<loc>https:\/\/artstyle4you\.ru\/peredovikov<\/loc>/);
+  assert.doesNotMatch(sitemap, /example|\/zapis</);
+  assert.equal((await request('/price')).headers.get('Location'), preview + '/uslugi');
+  assert.equal((await request('/onlinerezerved')).headers.get('Location'), preview + '/zapis');
+  assert.equal((await request('/pravila', 'https://artstyle4you.ru')).headers.get('Location'), 'https://project4327755.tilda.ws/pravila');
+  assert.equal((await request('/filial-ne-sushestvuet')).status, 404);
+});
+
+test('preserves the selected service and uses prices and public avatars from YCLIENTS', () => {
+  const [branch] = branches;
+  const groups = serviceGroups({
+    categories: [{ id: 10, title: 'Маникюр' }],
+    services: [{ id: 2041000, title: 'Маникюр с покрытием', category_id: 10, price_min: '2300', price_max: 2900 }],
+  }, branch);
+  assert.equal(groups[0].services[0].min, 2300);
+  assert.equal(groups[0].services[0].booking, 'https://n1938485.yclients.ru/company/28553/personal/select-time?o=m-1s2041000');
+  assert.equal(selectedBooking(branch, 'staff', 42), 'https://n1938485.yclients.ru/company/28553/personal/select-services?o=m42');
+  assert.equal(availableStaff([{ id: 42, name: 'Мастер', avatar: 'https://assets.yclients.com/master.webp' }], branch)[0].avatar,
+    'https://assets.yclients.com/master.webp');
+});
+
+test('catalog unavailable leaves the direct website booking link usable', async () => {
+  const catalog = await request('/api/catalog/peredovikov');
+  assert.equal(catalog.status, 503);
+  assert.deepEqual(await catalog.json(), { available: false });
+  const page = await (await request('/peredovikov')).text();
+  assert.match(page, /https:\/\/n1938485\.yclients\.ru\//);
+});

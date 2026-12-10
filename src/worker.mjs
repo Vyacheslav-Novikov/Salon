@@ -1,0 +1,67 @@
+async function serveCatalog(request, env, branch) {
+  if (!branch) return new Response(null, { status: 404 });
+  const cache = globalThis.caches?.default;
+  const cacheKey = new Request(new URL('/api/catalog/' + branch.slug, request.url));
+  const cached = await cache?.match(cacheKey);
+  if (cached) return cached;
+  const catalog = await readCatalog(branch, env.YCLIENTS_PARTNER_TOKEN);
+  if (!catalog) {
+    return Response.json({ available: false }, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '180' } });
+  }
+  const response = Response.json({ available: true, groups: catalog.groups, staff: catalog.staff }, {
+    headers: { 'Cache-Control': catalog.complete ? 'public, max-age=180' : 'public, max-age=45' },
+  });
+  if (cache) await cache.put(cacheKey, response.clone()).catch(() => {});
+  return response;
+}
+
+function serveAsset(asset, head) {
+  const [contentType, base64] = asset;
+  const bytes = head ? null : Uint8Array.from(atob(base64), (value) => value.charCodeAt(0));
+  return new Response(bytes, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
+export default {
+  async fetch(request, env = {}) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    const head = request.method === 'HEAD';
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const isProduction = url.origin === origin;
+    const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
+    if (!isProduction) headers['X-Robots-Tag'] = 'noindex';
+    if (path === '/robots.txt') {
+      const body = isProduction ? 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
+      return new Response(head ? null : body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+    if (path === '/sitemap.xml') {
+      return new Response(head ? null : sitemap, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+    }
+    if (path.startsWith('/api/catalog/')) {
+      const branch = catalogBranches.find((item) => path === '/api/catalog/' + item.slug);
+      const response = await serveCatalog(request, env, branch);
+      return head ? new Response(null, { status: response.status, headers: response.headers }) : response;
+    }
+    if (Object.hasOwn(assets, path)) return serveAsset(assets[path], head);
+    if (Object.hasOwn(redirects, path)) {
+      const target = new URL(redirects[path], url.origin);
+      target.search = url.search;
+      return Response.redirect(target, target.origin === url.origin ? 301 : 302);
+    }
+
+    const trimmed = path === '/' ? path : path.replace(/\/+$/, '');
+    if (trimmed !== path && Object.hasOwn(pages, trimmed)) {
+      return Response.redirect(new URL(trimmed + url.search, url.origin), 301);
+    }
+    if (Object.hasOwn(pages, path)) return new Response(head ? null : pages[path], { headers });
+    return new Response(head ? null : pages['/404'], { status: 404, headers });
+  },
+};

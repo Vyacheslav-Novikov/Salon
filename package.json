@@ -1,0 +1,10 @@
+{
+  "name": "wow-for-you",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/build.mjs && node --test"
+  }
+}

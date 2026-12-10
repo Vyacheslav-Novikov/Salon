@@ -1,0 +1,43 @@
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
+import { bookingPage, branchPage, homePage, missingPage, servicePage } from '../src/pages.mjs';
+
+const pages = {
+  '/': homePage(),
+  '/uslugi': servicePage(),
+  '/zapis': bookingPage(),
+  '/404': missingPage(),
+};
+for (const branch of branches) pages['/' + branch.slug] = branchPage(branch);
+for (const service of directions) pages['/' + service.slug] = servicePage(service);
+
+const legacyHost = 'https://project4327755.tilda.ws/';
+const legacyTargets = Object.fromEntries(legacyPaths.map((path) => ['/' + path, new URL(path, legacyHost).href]));
+const redirects = { ...legacyTargets, ...legacyRedirects };
+const paths = Object.keys(pages).filter((path) => path !== '/404' && path !== '/zapis');
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  paths.map((path) => '  <url><loc>' + origin + path + '</loc></url>').join('\n') + '\n</urlset>\n';
+const catalogBranches = branches.map(({ slug, company, booking }) => ({ slug, company, booking }));
+
+const types = {
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+};
+
+const assets = {};
+for (const file of await readdir(new URL('../public/', import.meta.url), { recursive: true, withFileTypes: true })) {
+  if (!file.isFile() || !types[extname(file.name)]) continue;
+  const filename = join(file.parentPath, file.name);
+  const pathname = filename.slice(filename.lastIndexOf('/public/') + '/public'.length);
+  assets[pathname] = [types[extname(file.name)], (await readFile(filename)).toString('base64')];
+}
+const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
+const constants = { pages, sitemap, assets, redirects, catalogBranches, origin };
+const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
+const directory = new URL('../dist/server/', import.meta.url);
+await mkdir(directory, { recursive: true });
+await writeFile(new URL('index.js', directory), [...declarations, ...code].join('\n') + '\n');
+console.log('Built ' + paths.length + ' indexable pages and ' + Object.keys(assets).length + ' assets.');

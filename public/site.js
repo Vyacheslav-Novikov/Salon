@@ -1,0 +1,227 @@
+const dialog = document.querySelector('.booking-dialog');
+const mobileMenu = document.querySelector('#mobile-nav');
+const menuToggle = document.querySelector('.menu-toggle');
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-book-open]');
+  if (!button || !dialog || typeof dialog.showModal !== 'function') return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+  event.preventDefault();
+  if (!dialog.open) dialog.showModal();
+});
+
+dialog?.addEventListener('click', (event) => {
+  if (event.target !== dialog) return;
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+    dialog.close();
+  }
+});
+
+function setMenu(open) {
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  mobileMenu.hidden = !open;
+}
+
+menuToggle?.addEventListener('click', () => setMenu(mobileMenu.hidden));
+mobileMenu?.addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenu(false);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (!mobileMenu.hidden && !dialog?.open) {
+    setMenu(false);
+    menuToggle.focus();
+  }
+  const branchesMenu = document.querySelector('.nav-branches[open]');
+  if (branchesMenu) {
+    branchesMenu.open = false;
+    branchesMenu.querySelector('summary').focus();
+  }
+});
+
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const animated = document.querySelectorAll('[data-reveal]');
+if (!motion.matches && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.replace('reveal-pending', 'reveal-done');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: .12 });
+  animated.forEach((element, index) => {
+    element.style.transitionDelay = index * 75 + 'ms';
+    element.classList.add('reveal-pending');
+    observer.observe(element);
+  });
+}
+
+document.querySelector('[data-map-open]')?.addEventListener('click', (event) => {
+  const container = event.currentTarget.closest('[data-map]');
+  if (!/^\d{2}\.\d+,\d{2}\.\d+$/.test(container.dataset.map)) return;
+  const [lat, lon] = container.dataset.map.split(',');
+  const position = lon + ',' + lat;
+  const frame = document.createElement('iframe');
+  frame.title = 'Салон WOW FOR YOU на Яндекс Картах';
+  frame.src = 'https://yandex.ru/map-widget/v1/?ll=' + encodeURIComponent(position) + '&z=16&pt=' + encodeURIComponent(position + ',pm2rdm');
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  container.replaceChildren(frame);
+});
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+function price(min, max) {
+  if (min === null) return 'Уточнить цену';
+  if (max !== null && max > min) return rubles.format(min) + ' - ' + rubles.format(max) + ' ₽';
+  return rubles.format(min) + ' ₽';
+}
+
+function bookingLink(href, text, spokenLabel) {
+  const link = node('a', 'button button-outline', text);
+  link.href = href;
+  if (spokenLabel) link.setAttribute('aria-label', spokenLabel);
+  return link;
+}
+
+function normalized(text) {
+  return text.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').trim();
+}
+
+function groupTitle(category) {
+  const title = normalized(category);
+  if (/массаж лица|косметолог|пилинг лица|инъекц|чистк.*лица|биоревитал|уход.*лиц/.test(title)) return 'Косметология';
+  if (/маникюр|педикюр|ногт|подолог/.test(title)) return 'Маникюр и педикюр';
+  if (/волос|стрижк|окрашиван|прическ|укладк/.test(title)) return 'Волосы';
+  if (/бров|ресниц|перманент/.test(title)) return 'Брови и ресницы';
+  if (/эпиляц|депиляц|шугаринг/.test(title)) return 'Эпиляция';
+  if (/массаж|обертыван|тел[оау]/.test(title)) return 'Массаж';
+  if (/акци|скидк/.test(title)) return 'Акции';
+  return 'Другие услуги';
+}
+
+function renderServices(container, groups) {
+  const controls = node('div', 'catalog-controls');
+  const label = node('label', 'catalog-search');
+  const search = node('input');
+  search.type = 'search';
+  search.placeholder = 'Например, маникюр';
+  search.setAttribute('aria-label', 'Найти услугу');
+  label.append(search);
+  const filters = node('div', 'catalog-filter');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Фильтр по направлениям');
+  const results = node('div', 'catalog-results');
+  const noMatches = node('p', 'catalog-note', 'По этому запросу ничего не найдено. Попробуйте изменить поиск.');
+  noMatches.setAttribute('role', 'status');
+  const sections = [];
+  for (const group of groups) {
+    const section = node('details', 'catalog-group');
+    section.dataset.direction = groupTitle(group.title);
+    const heading = node('summary', '', group.title);
+    const list = node('div');
+    const rows = [];
+    for (const item of group.services) {
+      const row = node('div', 'service-row');
+      row.append(node('span', '', item.title), node('span', 'price', price(item.min, item.max)),
+        bookingLink(item.booking, 'Записаться', 'Записаться на услугу «' + item.title + '»'));
+      list.append(row);
+      rows.push({ element: row, name: normalized(item.title) });
+    }
+    section.append(heading, list);
+    results.append(section);
+    sections.push({ section, title: normalized(group.title), rows });
+  }
+
+  let selected = 'Все услуги';
+  const filterNames = [selected, ...new Set(sections.map(({ section }) => section.dataset.direction))];
+  function applyFilter() {
+    const query = normalized(search.value);
+    let visible = 0;
+    for (const { section, title, rows } of sections) {
+      const category = selected === 'Все услуги' || section.dataset.direction === selected;
+      const labelsMatch = title.includes(query);
+      let hasRows = false;
+      for (const row of rows) {
+        const matches = !query || labelsMatch || row.name.includes(query);
+        row.element.hidden = !matches;
+        hasRows ||= matches;
+      }
+      section.hidden = !category || !hasRows;
+      if (!section.hidden) {
+        visible += 1;
+        if (query || selected !== 'Все услуги') section.open = true;
+      }
+    }
+    noMatches.hidden = visible > 0;
+  }
+
+  for (const name of filterNames) {
+    const button = node('button', '', name);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(name === selected));
+    button.addEventListener('click', () => {
+      selected = name;
+      for (const entry of filters.children) entry.setAttribute('aria-pressed', String(entry === button));
+      if (selected === 'Все услуги' && !search.value) {
+        for (const { section } of sections) section.open = false;
+      }
+      applyFilter();
+    });
+    filters.append(button);
+  }
+  search.addEventListener('input', applyFilter);
+  controls.append(label, filters);
+  container.replaceChildren(controls, results, noMatches);
+  applyFilter();
+}
+
+function renderStaff(container, staff) {
+  const cards = node('div', 'staff-grid');
+  for (const master of staff) {
+    const card = node('article', 'staff-card');
+    if (master.avatar) {
+      const photo = node('div', 'staff-photo');
+      const img = node('img');
+      img.src = master.avatar;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      photo.append(img);
+      card.append(photo);
+    }
+    const info = node('div', 'staff-info');
+    info.append(node('h3', '', master.name));
+    if (master.role) info.append(node('p', '', master.role));
+    info.append(bookingLink(master.booking, 'Записаться', 'Выбрать мастера: ' + master.name));
+    card.append(info);
+    cards.append(card);
+  }
+  container.replaceChildren(cards);
+}
+
+const catalog = document.querySelector('[data-catalog]');
+if (catalog) {
+  const staff = document.querySelector('[data-staff]');
+  const services = catalog.querySelector('[data-services]');
+  fetch('/api/catalog/' + encodeURIComponent(catalog.dataset.catalog), {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(9500),
+  }).then((response) => {
+    if (!response.ok) throw new Error('Catalog unavailable');
+    return response.json();
+  }).then((data) => {
+    if (data.groups?.length) renderServices(services, data.groups);
+    if (data.staff?.length) renderStaff(staff, data.staff);
+  }).catch(() => {
+    // Direct links to YCLIENTS stay available during an upstream outage.
+  });
+}
