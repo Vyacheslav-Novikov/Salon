@@ -1,15 +1,32 @@
+async function publicCatalog(branch) {
+  const bundled = priceSnapshots[branch.slug] || [];
+  try {
+    const response = await fetch('https://raw.githubusercontent.com/Vyacheslav-Novikov/Salon/main/catalog/' + branch.slug + '.json', {
+      signal: AbortSignal.timeout(3500),
+      redirect: 'error',
+    });
+    if (!response.ok) return bundled;
+    const groups = widgetPriceGroups(await response.json(), branch);
+    return groups.length ? groups : bundled;
+  } catch {
+    return bundled;
+  }
+}
+
 async function serveCatalog(request, env, branch) {
   if (!branch) return new Response(null, { status: 404 });
   const cache = globalThis.caches?.default;
   const cacheKey = new Request(new URL('/api/catalog/' + branch.slug, request.url));
-  const cached = await cache?.match(cacheKey);
+  const cached = await cache?.match(cacheKey).catch(() => undefined);
   if (cached) return cached;
   const catalog = await readCatalog(branch, env.YCLIENTS_PARTNER_TOKEN);
-  if (!catalog) {
+  const groups = catalog?.groups.length ? catalog.groups : await publicCatalog(branch);
+  const staff = catalog?.staff || [];
+  if (!groups.length && !staff.length) {
     return Response.json({ available: false }, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '180' } });
   }
-  const response = Response.json({ available: true, groups: catalog.groups, staff: catalog.staff }, {
-    headers: { 'Cache-Control': catalog.complete ? 'public, max-age=180' : 'public, max-age=45' },
+  const response = Response.json({ available: true, groups, staff }, {
+    headers: { 'Cache-Control': 'public, max-age=' + (catalog?.complete ? 180 : 900) },
   });
   if (cache) await cache.put(cacheKey, response.clone()).catch(() => {});
   return response;

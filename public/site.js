@@ -131,7 +131,7 @@ function renderServices(container, groups) {
     const rows = [];
     for (const item of group.services) {
       const row = node('div', 'service-row');
-      row.append(node('span', '', item.title), node('span', 'price', price(item.min, item.max)),
+      row.append(node('span', '', item.title), node('span', 'price', item.priceLabel || price(item.min, item.max)),
         bookingLink(item.booking, 'Записаться', 'Записаться на услугу «' + item.title + '»'));
       list.append(row);
       rows.push({ element: row, name: normalized(item.title) });

@@ -180,7 +180,18 @@ export function homePage() {
   });
 }
 
-export function branchPage(branch) {
+function catalogFallback(branch, groups) {
+  if (!groups.length) {
+    return '<p class="catalog-note">Цены и свободное время доступны в форме онлайн-записи.</p>' + book(branch, 'Открыть список услуг');
+  }
+  return groups.map((group) => '<details class="catalog-group"><summary>' + escape(group.title) +
+    '</summary><div>' + group.services.map((item) => '<div class="service-row"><span>' + escape(item.title) +
+    '</span><span class="price">' + escape(item.priceLabel) + '</span><a class="button button-outline" href="' +
+    escape(item.booking) + '" aria-label="' + escape('Записаться: ' + item.title) + '">Записаться</a></div>').join('') +
+    '</div></details>').join('');
+}
+
+export function branchPage(branch, groups = []) {
   const otherBranches = branches.filter((item) => item !== branch);
   const description = 'Салон красоты WOW FOR YOU, Санкт-Петербург, ' + branch.address + ', м. ' + branch.metro + '. Услуги и цены, мастера, часы работы и онлайн-запись.';
   return shell({
@@ -204,7 +215,7 @@ export function branchPage(branch) {
       <nav class="wrap branch-nav" aria-label="Разделы салона"><a href="#price">Услуги и цены</a><a href="#masters">Мастера</a><a href="#branch-gallery">Фото</a><a href="#location">Адрес и карта</a></nav>
       <section class="section wrap" id="price">${titleBlock('Прайс салона', 'Услуги и цены')}
         <div data-catalog="${branch.slug}" data-booking="${branch.booking}">
-          <div data-services><p class="catalog-note">Цены и свободное время доступны в форме онлайн-записи.</p>${book(branch, 'Открыть список услуг')}</div>
+          <div data-services>${catalogFallback(branch, groups)}</div>
         </div>
       </section>
       <section class="section care" id="masters"><div class="wrap">

@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
+import { widgetPriceGroups } from '../src/yclients.mjs';
 import { bookingPage, branchPage, homePage, missingPage, servicePage } from '../src/pages.mjs';
 
 const pages = {
@@ -9,7 +10,14 @@ const pages = {
   '/zapis': bookingPage(),
   '/404': missingPage(),
 };
-for (const branch of branches) pages['/' + branch.slug] = branchPage(branch);
+const priceSnapshots = {};
+for (const branch of branches) {
+  const snapshotFile = new URL('../catalog/' + branch.slug + '.json', import.meta.url);
+  const snapshot = JSON.parse(await readFile(snapshotFile, 'utf8'));
+  const groups = widgetPriceGroups(snapshot, branch);
+  priceSnapshots[branch.slug] = groups;
+  pages['/' + branch.slug] = branchPage(branch, groups);
+}
 for (const service of directions) pages['/' + service.slug] = servicePage(service);
 
 const legacyHost = 'https://project4327755.tilda.ws/';
@@ -35,7 +43,7 @@ for (const file of await readdir(new URL('../public/', import.meta.url), { recur
   assets[pathname] = [types[extname(file.name)], (await readFile(filename)).toString('base64')];
 }
 const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
-const constants = { pages, sitemap, assets, redirects, catalogBranches, origin };
+const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };
 const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
 const directory = new URL('../dist/server/', import.meta.url);
 await mkdir(directory, { recursive: true });

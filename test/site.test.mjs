@@ -54,10 +54,19 @@ test('preserves the selected service and uses prices and public avatars from YCL
     'https://assets.yclients.com/master.webp');
 });
 
-test('catalog unavailable leaves the direct website booking link usable', async () => {
-  const catalog = await request('/api/catalog/peredovikov');
-  assert.equal(catalog.status, 503);
-  assert.deepEqual(await catalog.json(), { available: false });
-  const page = await (await request('/peredovikov')).text();
-  assert.match(page, /https:\/\/n1938485\.yclients\.ru\//);
+test('shows the public price list without a token, even if GitHub is unavailable', async (context) => {
+  context.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  for (const branch of branches) {
+    const result = await request('/api/catalog/' + branch.slug);
+    const data = await result.json();
+    assert.equal(result.status, 200);
+    assert.equal(data.available, true);
+    assert.ok(data.groups.flatMap((group) => group.services).length > 100);
+    const manicure = data.groups.flatMap((group) => group.services).find((entry) => entry.id === 2041000);
+    assert.match(manicure.priceLabel, /2 300 ₽/);
+    assert.equal(new URL(manicure.booking).hostname, new URL(branch.booking).hostname);
+    const page = await (await request('/' + branch.slug)).text();
+    assert.ok(page.includes('Маникюр с покрытием гель лак Мастер'));
+    assert.ok(page.includes('o=m-1s2041000'));
+  }
 });

@@ -79,6 +79,22 @@ export function availableStaff(data, branch) {
   });
 }
 
+export function widgetPriceGroups(data, branch) {
+  if (!Array.isArray(data?.groups)) return [];
+  return data.groups.flatMap((group) => {
+    const title = displayText(group.title);
+    if (!title || !Array.isArray(group.services)) return [];
+    const services = group.services.flatMap((item) => {
+      const id = numericId(item.id);
+      const title = displayText(item.title);
+      const price = displayText(item.price).replace(/\s+/g, ' ');
+      if (!id || !title || !price || price.length > 44) return [];
+      return [{ id, title, priceLabel: price, booking: selectedBooking(branch, 'service', id) }];
+    });
+    return services.length ? [{ title, services }] : [];
+  });
+}
+
 async function yclients(endpoint, partnerToken) {
   const response = await fetch('https://api.yclients.ru/api/v1/' + endpoint, {
     headers: {
