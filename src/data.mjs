@@ -1,6 +1,6 @@
 export const origin = 'https://artstyle4you.ru';
 export const brandName = 'WOW FOR YOU';
-export const networkBooking = '';
+export const networkBooking = 'https://n9005.yclients.com/';
 
 const makeBranch = (branch) => ({
   ...branch,
