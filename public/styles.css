@@ -1,4 +1,4 @@
-@import url("/fonts.css");
+@import url("./fonts.css");
 
 :root {
   --paper: #faf6f0;
@@ -220,6 +220,11 @@ h3 { font-size: 1.24rem; line-height: 1.25; }
 .book-list small { font-size: .88rem; color: var(--muted); }
 .direction-branches { margin-top: 24px; max-width: 740px; }
 
+@media (min-width: 1001px) {
+  .hero:not(.branch-hero) { min-height: clamp(440px, 40vw, 560px); }
+  .hero:not(.branch-hero) h1 { font-size: clamp(3.7rem, 5.65vw, 5.4rem); }
+  #salony { margin-top: clamp(45px, 4vw, 61px); }
+}
 @media (max-width: 1000px) {
   .branch-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .footer-inner { grid-template-columns: repeat(2,minmax(0,1fr)); }

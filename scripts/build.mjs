@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { exportPages } from './export-pages.mjs';
 import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
 import { widgetPriceGroups } from '../src/yclients.mjs';
 import { bookingPage, branchPage, homePage, missingPage, servicePage } from '../src/pages.mjs';
@@ -49,10 +50,18 @@ for (const pathname of ['/site.js', '/styles.css']) {
     pages[key] = pages[key].replace('"' + pathname + '"', '"' + pathname + '?v=' + fingerprint + '"');
   }
 }
-const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
-const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };
-const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
-const directory = new URL('../dist/server/', import.meta.url);
-await mkdir(directory, { recursive: true });
-await writeFile(new URL('index.js', directory), [...declarations, ...code].join('\n') + '\n');
-console.log('Built ' + paths.length + ' indexable pages and ' + Object.keys(assets).length + ' assets.');
+if (process.argv.includes('--pages')) {
+  await exportPages({
+    directory: new URL('../dist-pages/', import.meta.url),
+    basePath: process.env.PAGES_BASE_PATH ?? '/Salon',
+    pages, assets, redirects, priceSnapshots,
+  });
+} else {
+  const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
+  const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };
+  const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
+  const directory = new URL('../dist/server/', import.meta.url);
+  await mkdir(directory, { recursive: true });
+  await writeFile(new URL('index.js', directory), [...declarations, ...code].join('\n') + '\n');
+}
+console.log('Built ' + Object.keys(pages).length + ' pages and ' + Object.keys(assets).length + ' assets.');

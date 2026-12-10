@@ -212,7 +212,8 @@ const catalog = document.querySelector('[data-catalog]');
 if (catalog) {
   const staff = document.querySelector('[data-staff]');
   const services = catalog.querySelector('[data-services]');
-  fetch('/api/catalog/' + encodeURIComponent(catalog.dataset.catalog), {
+  const catalogUrl = catalog.dataset.catalogUrl || '/api/catalog/' + encodeURIComponent(catalog.dataset.catalog);
+  fetch(catalogUrl, {
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(9500),
   }).then((response) => {
