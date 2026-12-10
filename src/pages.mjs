@@ -16,7 +16,7 @@ function book(branch, text = 'Записаться онлайн', css = 'button 
 }
 
 function picture(name, alt, css = '', priority = false) {
-  const responsive = name === 'hero' ? ' srcset="/media/hero-mobile.webp 650w, /media/hero.webp 1260w" sizes="(max-width: 720px) 100vw, 54vw"' : '';
+  const responsive = name === 'hero' ? ' srcset="/media/hero-mobile.webp 650w, /media/hero.webp 700w" sizes="(max-width: 600px) 90vw, (max-width: 1440px) 46vw, 653px"' : '';
   return '<img class="' + css + '" src="/media/' + name + '.webp"' + responsive + ' alt="' + escape(alt) + '" decoding="async"' + (priority ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
 }
 

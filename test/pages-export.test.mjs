@@ -24,7 +24,7 @@ test('exports links, assets, and prices under the repository path', async () => 
     const branchHtml = await readFile(new URL('peredovikov/index.html', directory), 'utf8');
     assert.match(home, /href="\/Salon\/peredovikov\/"/);
     assert.match(home, /src="\/Salon\/media\/hero.webp"/);
-    assert.match(home, /srcset="\/Salon\/media\/hero-mobile.webp 650w, \/Salon\/media\/hero.webp 1260w"/);
+    assert.match(home, /srcset="\/Salon\/media\/hero-mobile.webp 650w, \/Salon\/media\/hero.webp 700w"/);
     assert.match(home, /href="https:\/\/project4327755\.tilda\.ws\/pravila"/);
     assert.match(home, /name="robots" content="noindex,follow"/);
     assert.match(branchHtml, /data-catalog-url="\/Salon\/catalog\/peredovikov\.json"/);
