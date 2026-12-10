@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
@@ -41,6 +42,12 @@ for (const file of await readdir(new URL('../public/', import.meta.url), { recur
   const filename = join(file.parentPath, file.name);
   const pathname = filename.slice(filename.lastIndexOf('/public/') + '/public'.length);
   assets[pathname] = [types[extname(file.name)], (await readFile(filename)).toString('base64')];
+}
+for (const pathname of ['/site.js', '/styles.css']) {
+  const fingerprint = createHash('sha256').update(assets[pathname][1]).digest('hex').slice(0, 12);
+  for (const key of Object.keys(pages)) {
+    pages[key] = pages[key].replace('"' + pathname + '"', '"' + pathname + '?v=' + fingerprint + '"');
+  }
 }
 const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
 const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };

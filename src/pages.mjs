@@ -220,7 +220,7 @@ export function branchPage(branch, groups = []) {
       </section>
       <section class="section care" id="masters"><div class="wrap">
         ${titleBlock('Команда', 'Мастера салона')}
-        <div data-staff="${branch.slug}"><p class="catalog-note">В форме записи можно посмотреть специалистов и выбрать мастера.</p>${book(branch, 'Посмотреть мастеров', 'button button-outline')}</div>
+        <div data-staff="${branch.slug}"><p class="catalog-note">Администратор подскажет, кто из мастеров принимает на нужную услугу.</p><a class="button button-outline" href="${tel(branch.phone)}">${icon('phone', 18)}Позвонить в салон</a></div>
       </div></section>
       <section class="section wrap" id="branch-gallery">${titleBlock('Фото', 'Салон и идеи для образа')}<div class="gallery-grid branch-gallery">${picture(branch.slug, 'Интерьер салона ' + branch.name.toLowerCase())}${gallery.slice(0, 3).map((item) => picture(item.image, item.label)).join('')}</div></section>
       <section class="section wrap location" id="location">

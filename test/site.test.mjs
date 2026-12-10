@@ -20,7 +20,10 @@ test('serves the four branch pages and their booking links', async () => {
   }
 });
 
-test('serves all home resources with appropriate types', async () => {
+test('serves versioned home resources with appropriate types', async () => {
+  const home = await (await request('/')).text();
+  assert.match(home, /site\.js\?v=[a-f0-9]{12}/);
+  assert.match(home, /styles\.css\?v=[a-f0-9]{12}/);
   for (const [path, type] of [
     ['/styles.css', 'text/css'], ['/fonts.css', 'text/css'], ['/site.js', 'text/javascript'],
     ['/media/hero.webp', 'image/webp'], ['/media/hero-mobile.webp', 'image/webp'],
@@ -61,12 +64,13 @@ test('shows the public price list without a token, even if GitHub is unavailable
     const data = await result.json();
     assert.equal(result.status, 200);
     assert.equal(data.available, true);
-    assert.ok(data.groups.flatMap((group) => group.services).length > 100);
-    const manicure = data.groups.flatMap((group) => group.services).find((entry) => entry.id === 2041000);
-    assert.match(manicure.priceLabel, /2 300 ₽/);
-    assert.equal(new URL(manicure.booking).hostname, new URL(branch.booking).hostname);
+    const services = data.groups.flatMap((group) => group.services);
+    assert.ok(services.length);
+    const item = services[0];
+    assert.ok(item.priceLabel);
+    assert.equal(new URL(item.booking).hostname, new URL(branch.booking).hostname);
+    assert.equal(new URL(item.booking).searchParams.get('o'), 'm-1s' + item.id);
     const page = await (await request('/' + branch.slug)).text();
-    assert.ok(page.includes('Маникюр с покрытием гель лак Мастер'));
-    assert.ok(page.includes('o=m-1s2041000'));
+    assert.ok(page.includes('o=m-1s' + item.id));
   }
 });

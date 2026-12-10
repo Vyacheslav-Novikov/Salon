@@ -80,8 +80,8 @@ function node(tag, className, text) {
 
 const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 function price(min, max) {
-  if (min === null) return 'Уточнить цену';
-  if (max !== null && max > min) return rubles.format(min) + ' - ' + rubles.format(max) + ' ₽';
+  if (!Number.isFinite(min)) return 'Уточнить цену';
+  if (Number.isFinite(max) && max > min) return rubles.format(min) + ' - ' + rubles.format(max) + ' ₽';
   return rubles.format(min) + ' ₽';
 }
 
