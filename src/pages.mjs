@@ -53,7 +53,7 @@ function footer(branch) {
   return `<footer id="contacts" class="footer"><div class="wrap footer-inner">
     <div class="footer-brand"><a href="/" class="logo">${wordmark}</a><p>Салоны красоты в Санкт-Петербурге</p></div>
     <div><h2>Салоны</h2>${branches.map((branch) => '<a href="' + branchPath(branch) + '">' + branch.address + '</a>').join('')}</div>
-    <div><h2>Посетителям</h2><a href="/uslugi">Услуги и цены</a><a href="/giftwowforyou">Подарочные сертификаты</a><a href="/akcii">Акции и бонусы</a><a href="/mastera">Мастера</a><a href="/kontakty">Контакты и карта</a><a href="/cookies">Файлы cookie</a><a href="/pravila">Правила посещения</a><a href="/politica">Политика конфиденциальности</a></div>
+    <div><h2>Посетителям</h2><a href="/uslugi">Услуги и цены</a><a href="/calendar#certificates">Подарочные сертификаты</a><a href="/akcii">Акции и бонусы</a><a href="/mastera">Мастера</a><a href="/kontakty">Контакты и карта</a><a href="/cookies">Файлы cookie</a><a href="/pravila">Правила посещения</a><a href="/politica">Политика конфиденциальности</a></div>
     <div><h2>Мы на связи</h2><p>${hours}</p><a href="https://vk.me/artstyle4you">Написать во ВКонтакте</a>${book(branch, 'Записаться онлайн', 'button button-light')}</div>
   </div><div class="wrap footer-bottom">© WOW FOR YOU</div></footer>`;
 }
@@ -118,11 +118,12 @@ function branchPicture(branch, hero = false) {
     '" alt="Интерьер салона ' + escape(branch.locationName) + '" decoding="async"' + (hero ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
 }
 
-function branchCards() {
+function branchCards({ showPrices = false } = {}) {
+  const target = branch => branchPath(branch) + (showPrices ? '#price' : '');
   return `<div class="branch-grid">${branches.map((branch) => `<article class="branch-card" data-reveal>
-    <a class="branch-photo" href="${branchPath(branch)}" aria-label="Салон ${branch.locationName}">${branchPicture(branch)}</a>
-    <div class="branch-info"><p class="metro">${icon('pin', 15)} м. ${branch.metro}</p><h3><a href="${branchPath(branch)}">${branch.name}</a></h3>
-    <p>${branch.address}</p><div class="card-actions"><a class="text-link" href="${branchPath(branch)}">О салоне</a>
+    <a class="branch-photo" href="${target(branch)}" aria-label="${showPrices ? 'Прайс салона' : 'Салон'} ${branch.locationName}">${branchPicture(branch)}</a>
+    <div class="branch-info"><p class="metro">${icon('pin', 15)} м. ${branch.metro}</p><h3><a href="${target(branch)}">${branch.name}</a></h3>
+    <p>${branch.address}</p><div class="card-actions"><a class="text-link" href="${target(branch)}">${showPrices ? 'Прайс салона' : 'О салоне'}</a>
     <a class="quick-book" href="${branch.booking}" aria-label="Записаться: ${branch.address}">${icon('calendar', 17)} Записаться</a></div></div>
   </article>`).join('')}</div>`;
 }
@@ -198,7 +199,7 @@ export function homePage(teams = {}) {
       <section class="care section"><div class="wrap"><div class="section-bar"><h2>Для гостей</h2></div><div class="care-grid">
         <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="${escape(networkBooking)}">Записаться</a></article>
         <article data-reveal>${icon('clock', 42)}<h3>До десяти вечера</h3><p>Все четыре салона открыты ежедневно с 10:00 до 22:00.</p></article>
-        <article data-reveal>${icon('heart', 42)}<h3>Подарочные сертификаты</h3><p>Можно выбрать номинал и подарить визит в салон.</p><a class="text-link" href="/giftwowforyou">Выбрать сертификат</a></article>
+        <article data-reveal>${icon('heart', 42)}<h3>Подарочные сертификаты</h3><p>Можно выбрать номинал и подарить визит в салон.</p><a class="text-link" href="/calendar#certificates">Номиналы и условия</a></article>
       </div></div></section>
       <section class="section wrap gallery-section" id="gallery"><div class="section-bar"><h2>Работы мастеров</h2></div>${galleryGrid()}</section>
       <section class="section wrap" id="addresses"><div class="section-bar"><h2>Салоны на карте</h2><a class="text-link" href="/kontakty">Все контакты</a></div>${salonMap()}</section>`,
@@ -259,7 +260,7 @@ export function servicePage(direction) {
       title: 'Услуги и цены салонов красоты | WOW FOR YOU',
       description: 'Услуги салонов красоты WOW FOR YOU в Санкт-Петербурге. Выберите направление или салон, чтобы посмотреть цены и записаться онлайн.',
       path: '/uslugi', body: `<section class="simple-page wrap"><p class="eyebrow">WOW FOR YOU</p><h1>Услуги и цены</h1><p>Выберите направление или откройте прайс удобного салона.</p></section>
-      <section class="section wrap">${directionCards()}</section><section class="section wrap">${titleBlock('Прайсы по адресам', 'Выберите салон')}${branchCards()}</section>`,
+      <section class="section wrap" aria-label="Направления услуг">${directionCards()}</section><section class="section wrap">${titleBlock('Прайсы по адресам', 'Выберите салон')}${branchCards({ showPrices: true })}</section>`,
     });
   }
   return shell({
@@ -302,7 +303,7 @@ export function teamPage(teams) {
 
 export function offersPage(prices = {}) {
   const byBranch = branches.map(b => {
-    const items = (prices[b.slug] || []).filter(g => /акции/i.test(g.title)).flatMap(g => g.services);
+    const items = (prices[b.slug] || []).flatMap(group => group.services).filter(item => item.isOffer);
     if (!items.length) return '';
     return '<section class="section wrap" id="offers-' + b.slug + '"><div class="section-bar"><h2>' + b.name + '</h2></div>' +
       items.map(item => '<div class="service-row"><span>' + escape(item.title) + '</span><span class="price">' + escape(item.priceLabel) +

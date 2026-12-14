@@ -27,7 +27,7 @@ test('exports links, assets, and prices under the repository path', async () => 
     assert.match(home, /srcset="\/Salon\/media\/beauty-editorial-720.webp 720w, \/Salon\/media\/beauty-editorial-1536.webp 1536w"/);
     assert.match(home, /href="https:\/\/project4327755\.tilda\.ws\/pravila"/);
     assert.match(home, /name="robots" content="noindex,follow"/);
-    assert.match(branchHtml, /data-catalog-url="\/Salon\/catalog\/peredovikov\.json"/);
+    assert.match(branchHtml, /data-catalog-url="\/Salon\/catalog\/peredovikov\.json\?v=[a-f0-9]{12}"/);
     assert.ok(branchHtml.includes(branch.booking));
     const catalog = JSON.parse(await readFile(new URL('catalog/peredovikov.json', directory), 'utf8'));
     assert.equal(catalog.groups[0].title, 'Маникюр');

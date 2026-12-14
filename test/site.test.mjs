@@ -2,10 +2,39 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import app from '../dist/server/index.js';
 import { branches } from '../src/data.mjs';
-import { availableStaff, selectedBooking, serviceGroups } from '../src/yclients.mjs';
+import { availableStaff, selectedBooking, serviceGroups, widgetPriceGroups } from '../src/yclients.mjs';
 
 const preview = 'https://preview.example';
 const request = (path, host = preview) => app.fetch(new Request(host + path));
+
+test('price cards link to each price list and certificate links open the matching offer', async () => {
+  const services = await (await request('/uslugi')).text();
+  for (const branch of branches) {
+    assert.ok(services.includes('href="/' + branch.slug + '#price">Прайс салона</a>'));
+  }
+  const home = await (await request('/')).text();
+  assert.equal(home.match(/href="\/calendar#certificates"/g)?.length, 2);
+  const calendar = await (await request('/calendar')).text();
+  assert.ok(calendar.includes('id="certificates"'));
+  assert.ok(calendar.includes('href="/kontakty#salon-contacts"'));
+  assert.ok((await (await request('/kontakty')).text()).includes('id="salon-contacts"'));
+});
+
+test('recognises offers by category or whole word in a service name across both price sources', () => {
+  const services = [
+    { id: 12, title: 'Наращивание ресниц Акция', category_id: 1, price: '1 500 ₽' },
+    { id: 13, title: 'Безоперационная липосакция', category_id: 1, price: '1 700 ₽' },
+    { id: 14, title: 'Пилинг', category_id: 2, price: '2 000 ₽' },
+  ];
+  const categories = [{ id: 1, title: 'Услуги' }, { id: 2, title: 'АКЦИИ' }];
+  const groups = categories.map(category => ({
+    ...category, services: services.filter(item => item.category_id === category.id),
+  }));
+  for (const catalog of [widgetPriceGroups({ groups }, branches[0]), serviceGroups({ categories, services }, branches[0])]) {
+    const offers = catalog.flatMap(group => group.services).filter(item => item.isOffer);
+    assert.deepEqual(offers.map(item => item.id), [12, 14]);
+  }
+});
 
 test('serves the four branch pages and their booking links', async () => {
   for (const branch of branches) {

@@ -1,6 +1,7 @@
 const dialog = document.querySelector('.booking-dialog');
 const mobileMenu = document.querySelector('#mobile-nav');
 const menuToggle = document.querySelector('.menu-toggle');
+const branchesMenu = document.querySelector('.nav-branches');
 
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-book-open]');
@@ -25,8 +26,20 @@ function setMenu(open) {
 }
 
 menuToggle?.addEventListener('click', () => setMenu(mobileMenu.hidden));
-mobileMenu?.addEventListener('click', (event) => {
-  if (event.target.closest('a')) setMenu(false);
+
+function closeOutsideMenu(event) {
+  const link = event.type === 'click' && event.target.closest('a');
+  if (branchesMenu.open && (link || !branchesMenu.contains(event.target))) branchesMenu.open = false;
+  if (!mobileMenu.hidden && (link || (!mobileMenu.contains(event.target) && !menuToggle.contains(event.target)))) {
+    setMenu(false);
+  }
+}
+
+document.addEventListener('click', closeOutsideMenu);
+document.addEventListener('focusin', closeOutsideMenu);
+matchMedia('(max-width: 860px)').addEventListener('change', () => {
+  setMenu(false);
+  branchesMenu.open = false;
 });
 
 document.addEventListener('keydown', (event) => {
@@ -35,8 +48,7 @@ document.addEventListener('keydown', (event) => {
     setMenu(false);
     menuToggle.focus();
   }
-  const branchesMenu = document.querySelector('.nav-branches[open]');
-  if (branchesMenu) {
+  if (branchesMenu.open) {
     branchesMenu.open = false;
     branchesMenu.querySelector('summary').focus();
   }
@@ -52,13 +64,14 @@ if (cookieNotice && !document.cookie.split('; ').includes('wow_notice=1')) {
   });
 }
 
-const cover = document.querySelector('.cover, .salon-cover');
-if (cover && 'IntersectionObserver' in window) {
+const bookingButton = document.querySelector('.editorial-actions .button, .cover-actions .button, .hero-actions .button-primary');
+if (bookingButton && 'IntersectionObserver' in window) {
   const dock = document.querySelector('.mobile-book');
   new IntersectionObserver(([entry]) => {
-    dock.hidden = entry.isIntersecting;
-    document.body.classList.toggle('dock-hidden', entry.isIntersecting);
-  }).observe(cover);
+    const visible = entry.intersectionRatio >= 0.5;
+    dock.hidden = visible;
+    document.body.classList.toggle('dock-hidden', visible);
+  }, { rootMargin: '-61px 0px 0px', threshold: 0.5 }).observe(bookingButton);
 }
 
 const mapFrame = document.querySelector('iframe[data-map]');
@@ -112,8 +125,8 @@ function serviceDirection(label) {
   if (/бров|ресниц|перманент/.test(title)) return 'Брови и ресницы';
   if (/маникюр|педикюр|ногт|подолог/.test(title)) return 'Маникюр и педикюр';
   if (/волос|стрижк|окрашиван|прическ|укладк|завивк|головы/.test(title)) return 'Волосы';
-  if (/косметолог|лица|лицо|пилинги|инъекц|биоревитал/.test(title)) return 'Косметология';
-  if (/массаж|обертыван|тел[оау]/.test(title)) return 'Массаж';
+  if (/косметолог|лица|лицо|сияния кожи|пилинги|инъекц|биоревитал/.test(title)) return 'Косметология';
+  if (/массаж|шейно-воротник|обертыван|тел[оау]/.test(title)) return 'Массаж';
   return '';
 }
 
@@ -135,9 +148,7 @@ function renderServices(container, groups) {
   const availableDirections = new Set();
   for (const group of groups) {
     const section = node('details', 'catalog-group');
-    const isOffer = /акци|скидк/i.test(group.title);
     const groupDirection = serviceDirection(group.title);
-    if (isOffer) availableDirections.add('Акции');
     const heading = node('summary', '', group.title);
     const list = node('div');
     const rows = [];
@@ -147,12 +158,13 @@ function renderServices(container, groups) {
         bookingLink(item.booking, 'Записаться', 'Записаться на услугу «' + item.title + '»'));
       list.append(row);
       const direction = groupDirection || serviceDirection(item.title) || 'Другие услуги';
+      if (item.isOffer) availableDirections.add('Акции');
       availableDirections.add(direction);
-      rows.push({ element: row, name: normalized(item.title), direction });
+      rows.push({ element: row, name: normalized(item.title), direction, isOffer: item.isOffer });
     }
     section.append(heading, list);
     results.append(section);
-    sections.push({ section, title: normalized(group.title), isOffer, rows });
+    sections.push({ section, title: normalized(group.title), rows });
   }
 
   let selected = 'Все услуги';
@@ -165,22 +177,22 @@ function renderServices(container, groups) {
   const filterNames = ['Все услуги', ...availableDirections];
   function applyFilter() {
     const query = normalized(search.value);
+    const inCategory = row => selected === 'Все услуги' || row.direction === selected || (selected === 'Акции' && row.isOffer);
+    const foundByName = query && sections.some(({ rows }) =>
+      rows.some(row => inCategory(row) && row.name.includes(query)));
     let visible = 0;
     noMatches.textContent = query ? 'По этому запросу ничего не найдено. Попробуйте изменить поиск.' : 'В этом салоне сейчас нет доступных услуг выбранного направления.';
-    for (const { section, title, isOffer, rows } of sections) {
-      const labelsMatch = title.includes(query);
+    for (const { section, title, rows } of sections) {
+      const groupMatch = !foundByName && title.includes(query);
       let hasRows = false;
       for (const row of rows) {
-        const category = selected === 'Все услуги' || row.direction === selected || (selected === 'Акции' && isOffer);
-        const matches = category && (!query || labelsMatch || row.name.includes(query));
+        const matches = inCategory(row) && (groupMatch || row.name.includes(query));
         row.element.hidden = !matches;
         hasRows ||= matches;
       }
       section.hidden = !hasRows;
-      if (!section.hidden) {
-        visible += 1;
-        if (query || selected !== 'Все услуги') section.open = true;
-      }
+      section.open = hasRows && (query !== '' || selected !== 'Все услуги');
+      if (hasRows) visible += 1;
     }
     noMatches.hidden = visible > 0;
   }
@@ -192,9 +204,6 @@ function renderServices(container, groups) {
     button.addEventListener('click', () => {
       selected = name;
       for (const entry of filters.children) entry.setAttribute('aria-pressed', String(entry === button));
-      if (selected === 'Все услуги' && !search.value) {
-        for (const { section } of sections) section.open = false;
-      }
       applyFilter();
     });
     filters.append(button);

@@ -25,7 +25,7 @@ export function salonMap(locations = branches) {
 }
 
 export function contactList() {
-  return '<div class="contact-list">' + branches.map(b => `<article id="address-${b.slug}">
+  return '<div class="contact-list" id="salon-contacts">' + branches.map(b => `<article id="address-${b.slug}">
     <p class="metro">${icon('pin', 15)} м. ${b.metro}</p><h2><a href="/${b.slug}">${b.address}</a></h2>
     <p>Ежедневно 10:00-22:00</p><a class="contact-tel" href="tel:+${b.phone.replace(/\D/g,'')}">${b.phone}</a>
     <div class="contact-actions"><a href="${b.map}" data-locate="${b.latitude},${b.longitude}" data-map-view="${escape(yandexMapUrl([b]))}" data-map-label="${b.name}">На карте</a>

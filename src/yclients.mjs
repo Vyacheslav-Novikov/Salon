@@ -7,6 +7,10 @@ function displayText(value) {
   return typeof value === 'string' ? value.replace(/[\u2012-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim() : '';
 }
 
+function isOffer(category, service) {
+  return /(?:^|[^а-яё])(?:акция|акции|скидка|скидки)(?![а-яё])/iu.test(category + ' ' + service);
+}
+
 // Apply verified wording corrections only to the public labels. Booking IDs and prices come from the source.
 function serviceLabel(value) {
   const text = displayText(value);
@@ -28,7 +32,13 @@ function serviceLabel(value) {
     .replace(/^СПА[ -]+(?:уход|процедура|программа)/, label => 'Спа-' + label.split(/[ -]+/)[1])
     .replaceAll('СПА уход', 'спа-уход')
     .replaceAll('Смарт педикюр', 'Смарт-педикюр')
-    .replaceAll('К18/Bond Fusion', 'K18/Bond Fusion')
+    .replaceAll('К18', 'K18')
+    .replaceAll('СТИЛИСТ', 'Стилист')
+    .replaceAll('ЭКСПЕРТ', 'Эксперт')
+    .replace(/\s+,\s*(?=[а-яё])/giu, ', ')
+    .replace(/^Комплекс Комбинированная чистка лица \+ пилинг BioRePeel (\d+) вместо (\d+)$/,
+      (_, price, regular) => 'Комбинированная чистка лица + пилинг BioRePeel за ' +
+        Number(price).toLocaleString('ru-RU') + ' ₽ вместо ' + Number(regular).toLocaleString('ru-RU') + ' ₽')
     .replace(/ресниц объем ([123])\.5\s*D/g, 'ресниц, объём $1,5D')
     .replaceAll('Бикини дизайн', 'Бикини-дизайн')
     .replaceAll('лифтинг процедура', 'лифтинг-процедура')
@@ -50,6 +60,7 @@ function roleLabel(value) {
     .replace('Мастер маникюра и педикюру', 'Мастер маникюра и педикюра')
     .replace('Массажист ручные техники массажа', 'Массажист, ручные техники массажа')
     .replace('Топ-специалист Массажист', 'Топ-специалист по массажу')
+    .replace(/ с опытом с (\d{4}) года/, ', в профессии с $1 года')
     .replace('С 2005 года в обучение в центре GOLDWELL и на десятках профильных семинаров.', 'Прошла обучение в центре GOLDWELL и на профильных семинарах.');
 }
 
@@ -97,6 +108,7 @@ export function serviceGroups(data, branch) {
     groupLists.get(category).push({
       id,
       title,
+      isOffer: isOffer(categories.get(category) || '', title),
       min: cost(service.price_min),
       max: cost(service.price_max),
       booking: selectedBooking(branch, 'service', id),
@@ -132,16 +144,16 @@ export function availableStaff(data, branch) {
 export function widgetPriceGroups(data, branch) {
   if (!Array.isArray(data?.groups)) return [];
   return data.groups.flatMap((group) => {
-    const title = displayText(group.title);
-    if (!title || !Array.isArray(group.services)) return [];
+    const category = displayText(group.title);
+    if (!category || !Array.isArray(group.services)) return [];
     const services = group.services.flatMap((item) => {
       const id = numericId(item.id);
       const title = serviceLabel(item.title);
       const price = displayText(item.price).replace(/\s+/g, ' ');
       if (!id || !title || !price || price.length > 44) return [];
-      return [{ id, title, priceLabel: price, booking: selectedBooking(branch, 'service', id) }];
+      return [{ id, title, isOffer: isOffer(category, title), priceLabel: price, booking: selectedBooking(branch, 'service', id) }];
     });
-    return services.length ? [{ title, services }] : [];
+    return services.length ? [{ title: category, services }] : [];
   });
 }
 
