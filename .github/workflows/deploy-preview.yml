@@ -27,13 +27,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
+    outputs:
+      artifact: ${{ env.PAGES_ARTIFACT }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +54,18 @@ jobs:
           node scripts/build.mjs --pages
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: dist-pages
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: publish
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
