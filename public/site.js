@@ -245,6 +245,16 @@ function setupReels(section) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
 
+  // Native lazy loading skips fully clipped images until the first comparison.
+  if ('IntersectionObserver' in window) {
+    const covers = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      covers.disconnect();
+      for (const image of strip.querySelectorAll('.reel-before')) image.loading = 'eager';
+    }, { rootMargin: '600px 0px' });
+    covers.observe(strip);
+  }
+
   tools.hidden = false;
   const modes = tools.querySelectorAll('[data-look]');
   for (const mode of modes) {
