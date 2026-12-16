@@ -1,4 +1,4 @@
-import { brandName, branches, directions, gallery, origin } from './data.mjs';
+import { brandName, branches, directions, gallery, origin, stories } from './data.mjs';
 import { icon } from './icons.mjs';
 
 import { contactList, escape, offerList, salonMap } from './visitors.mjs';
@@ -22,7 +22,8 @@ function titleBlock(kicker, heading, text = '') {
   return '<div class="section-heading"><p class="eyebrow">' + kicker + '</p><h2>' + heading + '</h2>' + (text ? '<p class="section-intro">' + text + '</p>' : '') + '</div>';
 }
 
-function header(branch) {
+function header(branch, path) {
+  const videos = branch || path === '/' || path === '/pricevolosy' ? '#video' : '/#video';
   return `<header class="header">
   <div class="wrap header-inner">
     <a href="/" class="logo">${wordmark}</a>
@@ -31,6 +32,7 @@ function header(branch) {
         <div class="nav-dropdown"><a href="/#salony">Все салоны</a>${branches.map((item) => '<a href="' + branchPath(item) + '">' + item.name + '</a>').join('')}</div>
       </details>
       <a href="${branch ? '#price' : '/uslugi'}">Услуги и цены</a>
+      <a href="${videos}">Видео</a>
       <a href="/akcii">Акции</a>
       <a href="/kontakty">Контакты</a>
     </nav>
@@ -41,6 +43,7 @@ function header(branch) {
     <a href="/#salony">Все салоны</a>
     ${branches.map((item) => '<a class="mobile-branch" href="' + branchPath(item) + '">' + item.name + '</a>').join('')}
     <a href="${branch ? '#price' : '/uslugi'}">Услуги и цены</a>
+    <a href="${videos}">Видео</a>
     <a href="/akcii">Акции</a>
     <a href="/kontakty">Контакты</a>
   </nav>
@@ -98,7 +101,7 @@ function shell({ title, description, path, body, branch, image = '/media/beauty-
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
-  ${header(branch)}
+  ${header(branch, path)}
   <main id="main">${body}</main>
   ${footer(branch)}
   <div class="mobile-book">${book(branch)}</div>
@@ -131,6 +134,41 @@ function branchCards({ showPrices = false } = {}) {
 
 function directionCards() {
   return `<div class="direction-grid">${directions.map((service) => `<a class="direction-tile" data-reveal href="/${service.slug}"><div class="direction-photo">${picture(service.image, '')}</div><div class="direction-caption"><h3>${service.label || service.heading}</h3><span class="direction-arrow" aria-hidden="true">↗</span></div><p>${service.summary}</p><span class="sr-only">Подробнее</span></a>`).join('')}</div>`;
+}
+
+function videoGallery(branch) {
+  const step = (direction, label) => `<button class="reel-step" type="button" data-step="${direction}" aria-label="${label}">${icon('arrow', 21)}</button>`;
+  const cards = stories.map(({slug, title, duration}) => `
+    <a class="reel-card" href="/media/stories/${slug}.mp4" data-reveal aria-label="Смотреть видео «${title}», ${duration}" aria-haspopup="dialog">
+      <img src="/media/stories/${slug}.webp" width="500" height="700" alt="" loading="lazy" decoding="async">
+      <img class="reel-before" src="/media/stories/${slug}-before.webp" width="500" height="700" alt="" loading="lazy" decoding="async">
+      <span class="reel-caption"><span class="reel-play">${icon('play',19)}</span>
+        <span><strong>${title}</strong><span class="reel-duration">${duration}</span></span>
+      </span>
+    </a>`).join('');
+  return `<section id="video" class="section wrap reels" aria-labelledby="reels-title">
+    <div class="section-bar reel-header">
+      <h2 id="reels-title">Истории <em>преображений</em></h2>
+      <div class="reel-tools" hidden>
+        <div class="reel-switch" role="group" aria-label="Сравнить образы">
+          <button type="button" data-look="before" aria-pressed="false">До</button>
+          <button type="button" data-look="after" aria-pressed="true">После</button>
+        </div>
+        <div class="reel-nav">${step(-1,'Назад по галерее')}${step(1,'Вперёд по галерее')}</div>
+      </div>
+    </div>
+    <div class="reel-strip">${cards}</div>
+    <dialog class="reel-player" aria-labelledby="film-name">
+      <div class="film-head"><div aria-live="polite"><span class="film-index"></span><strong id="film-name"></strong></div>
+        <button class="icon-button" type="button" aria-label="Закрыть видео">${icon('close',24)}</button>
+      </div>
+      <div class="film-frame">
+        <video controls playsinline preload="none" aria-labelledby="film-name"></video>
+        <p role="status" hidden>Не удалось загрузить видео. <a>Открыть отдельно</a></p>
+      </div>
+      <div class="film-actions">${step(-1,'Предыдущее видео')}${book(branch,'Записаться онлайн','button button-light')}${step(1,'Следующее видео')}</div>
+    </dialog>
+  </section>`;
 }
 
 function galleryGrid() {
@@ -195,6 +233,7 @@ export function homePage() {
         </dl></div></section>
       <section class="section wrap" id="uslugi"><div class="section-bar"><h2>Услуги и цены</h2></div>${directionCards()}</section>
       <section class="section wrap" id="offers"><div class="section-bar"><h2>Акции</h2><a class="text-link" href="/akcii">Все предложения</a></div>${offerList()}</section>
+      ${videoGallery()}
       <section class="care section"><div class="wrap"><div class="section-bar"><h2>Для гостей</h2></div><div class="care-grid">
         <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="/zapis" data-book-open aria-haspopup="dialog">Записаться</a></article>
         <article data-reveal>${icon('clock', 42)}<h3>До десяти вечера</h3><p>Все четыре салона открыты ежедневно с 10:00 до 22:00.</p></article>
@@ -241,6 +280,7 @@ export function branchPage(branch, groups = []) {
         </div>
         ${salonMap([branch])}
       </section>
+      ${videoGallery(branch)}
       <section class="section wrap" id="price">${'<div class="section-bar"><h2>Услуги и цены</h2></div>'}
         <div data-catalog="${branch.slug}" data-booking="${branch.booking}">
           <div data-services>${catalogFallback(branch, groups)}</div>
@@ -267,6 +307,7 @@ export function servicePage(direction) {
     body: `<div class="wrap crumb"><a href="/">Главная</a><span>/</span><a href="/uslugi">Услуги и цены</a></div>
     <section class="hero branch-hero wrap"><div class="hero-copy"><p class="eyebrow">Услуги WOW FOR YOU</p><h1>${direction.heading}</h1><p class="hero-intro">${direction.summary}</p><div class="hero-actions">${book()}</div></div><div class="hero-photo">${picture(direction.image, direction.title, 'hero-image', true)}</div></section>
     <section class="section wrap">${titleBlock('Услуги', 'Что можно выбрать')}<ul class="direction-list">${direction.details.map((detail) => '<li>' + detail + '</li>').join('')}</ul></section>
+    ${direction.slug === 'pricevolosy' ? videoGallery() : ''}
     <section class="section wrap">${titleBlock('Цены и свободное время', 'Выберите удобный салон')}<ul class="book-list direction-branches">${branches.map((branch) => '<li><a href="' + branchPath(branch) + '?direction=' + direction.slug + '#price"><span><strong>' + branch.name + '</strong><small>' + branch.address + '</small></span>' + icon('calendar', 20) + '</a></li>').join('')}</ul></section>`,
   });
 }

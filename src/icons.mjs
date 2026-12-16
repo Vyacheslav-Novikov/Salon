@@ -1,4 +1,6 @@
 const paths = {
+  play: '<path d="M7 4.5v15L20 12Z" fill="currentColor" stroke="currentColor"/>',
+  arrow: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/>',
   pin: '<path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   phone: '<path d="M21 16.3v2.8a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3h2.8a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 2.1l-1.1 1.1a14 14 0 0 0 4.8 4.8l1.1-1.1a2 2 0 0 1 2.1-.6l2.7.5a2 2 0 0 1 1.7 2.1Z"/>',

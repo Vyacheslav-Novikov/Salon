@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import app from '../dist/server/index.js';
-import { branches } from '../src/data.mjs';
+import { branches, stories } from '../src/data.mjs';
 import { serviceGroups, widgetPriceGroups } from '../src/yclients.mjs';
 
 const preview = 'https://preview.example';
@@ -165,14 +165,35 @@ test('general booking opens four salons, each branch goes straight to its own se
       assert.equal(button.includes('data-book-open'), !direct);
     }
     if (direct) {
-      assert.doesNotMatch(html, /data-book-open|<dialog/);
+      assert.doesNotMatch(html, /data-book-open|<dialog class="booking-dialog"/);
     } else {
-      const dialog = html.match(/<dialog\b[^>]*>([\s\S]+?)<\/dialog>/)?.[1];
+      const dialog = html.match(/<dialog class="booking-dialog"[^>]*>([\s\S]+?)<\/dialog>/)?.[1];
       assert.ok(dialog, path);
       assert.deepEqual([...dialog.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), Object.values(urls));
     }
     assert.doesNotMatch(html, /n9005\.yclients|personal\/menu|select-master/);
   }
+});
+
+test('the video gallery keeps the booking context without preloading movies', async () => {
+  const videos = stories.map(story => story.slug);
+  assert.equal(new Set(videos).size, 7);
+  for (const path of ['/', '/pricevolosy', ...branches.map(branch => '/' + branch.slug)]) {
+    const html = await (await request(path)).text();
+    const gallery = html.match(/<section id="video"[^>]*>([\s\S]+?)<\/section>/)?.[1];
+    assert.ok(gallery, path);
+    assert.equal(html.match(/href="#video"/g)?.length, 2, path);
+    assert.deepEqual([...gallery.matchAll(/href="\/media\/stories\/([\w-]+)\.mp4"/g)].map(match => match[1]), videos);
+    assert.deepEqual([...gallery.matchAll(/src="\/media\/stories\/([\w-]+)\.webp"/g)].map(match => match[1]),
+      videos.flatMap(slug => [slug, slug + '-before']));
+    assert.match(gallery, /<video [^>]*controls playsinline preload="none"/);
+    assert.doesNotMatch(gallery, /<video [^>]*(src=|autoplay)|<source /);
+    const target = branches.find(branch => '/' + branch.slug === path)?.booking || '/zapis';
+    assert.equal(gallery.match(/class="film-actions"[\s\S]*?<a [^>]*href="([^"]+)"/)?.[1], target, path);
+  }
+  const otherPage = await (await request('/akcii')).text();
+  assert.equal(otherPage.match(/href="\/#video"/g)?.length, 2);
+  assert.doesNotMatch(otherPage, /<video\b/);
 });
 
 test('embeds Russian Yandex maps with the four branch points and individual branch views', async () => {

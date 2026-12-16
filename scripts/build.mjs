@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { exportPages } from './export-pages.mjs';
-import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
+import { branches, directions, legacyPaths, legacyRedirects, origin, stories } from '../src/data.mjs';
 import { widgetPriceGroups } from '../src/yclients.mjs';
 import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, promotionDetailPage } from '../src/pages.mjs';
 
@@ -58,7 +58,14 @@ for (const pathname of ['/site.js', '/styles.css']) {
     pages[key] = pages[key].replace('"' + pathname + '"', '"' + pathname + '?v=' + fingerprint + '"');
   }
 }
-if (process.argv.includes('--pages')) {
+// Keep seekable MP4s as static files, outside the Worker JavaScript bundle.
+const pagesBuild = process.argv.includes('--pages');
+const films = new URL(pagesBuild ? '../dist-pages/media/stories/' : '../dist/assets/media/stories/', import.meta.url);
+await mkdir(films, { recursive: true });
+for (const { slug } of stories) {
+  await copyFile(new URL('../public/media/stories/' + slug + '.mp4', import.meta.url), new URL(slug + '.mp4', films));
+}
+if (pagesBuild) {
   await exportPages({
     directory: new URL('../dist-pages/', import.meta.url),
     basePath: process.env.PAGES_BASE_PATH ?? '/Salon',
@@ -72,4 +79,4 @@ if (process.argv.includes('--pages')) {
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.js', directory), [...declarations, ...code].join('\n') + '\n');
 }
-console.log('Built ' + Object.keys(pages).length + ' pages and ' + Object.keys(assets).length + ' assets.');
+console.log('Built ' + Object.keys(pages).length + ' pages, ' + Object.keys(assets).length + ' assets and ' + stories.length + ' videos.');

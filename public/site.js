@@ -230,3 +230,116 @@ if (catalog) {
     // Direct links to YCLIENTS stay available during an upstream outage.
   });
 }
+
+// The link on each cover is also the fallback for browsers without dialog support.
+const reels = document.querySelector('.reels');
+if (reels) setupReels(reels);
+
+function setupReels(section) {
+  const strip = section.querySelector('.reel-strip');
+  const cards = [...strip.querySelectorAll('.reel-card')];
+  const tools = section.querySelector('.reel-tools');
+  const player = section.querySelector('.reel-player');
+  const video = player.querySelector('video');
+  const error = player.querySelector('[role=status]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  tools.hidden = false;
+  const modes = tools.querySelectorAll('[data-look]');
+  for (const mode of modes) {
+    mode.addEventListener('click', () => {
+      for (const button of modes) button.setAttribute('aria-pressed', String(button === mode));
+      strip.classList.toggle('show-before', mode.dataset.look === 'before');
+    });
+  }
+
+  const distance = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const scrollToCard = index => {
+    strip.scrollTo({ left: index * distance(), behavior: motion.matches ? 'instant' : 'smooth' });
+  };
+  const arrows = tools.querySelectorAll('[data-step]');
+  function updateArrows() {
+    arrows[0].disabled = strip.scrollLeft < 2;
+    arrows[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+  }
+  for (const button of arrows) {
+    button.addEventListener('click', () => {
+      const first = Math.round(strip.scrollLeft / distance());
+      scrollToCard(first + Number(button.dataset.step));
+    });
+  }
+  strip.addEventListener('scroll', updateArrows, { passive: true });
+  new ResizeObserver(updateArrows).observe(strip);
+  updateArrows();
+
+  if (typeof player.showModal !== 'function') return;
+  function play(index) {
+    current = (index + cards.length) % cards.length;
+    const card = cards[current];
+    error.hidden = true;
+    player.querySelector('.film-index').textContent = (current + 1) + ' / ' + cards.length;
+    player.querySelector('#film-name').textContent = card.querySelector('strong').textContent;
+    error.querySelector('a').href = card.href;
+    video.poster = card.querySelector('img').src;
+    video.src = card.href;
+    if (!player.open) player.showModal();
+    // Autoplay restrictions can still apply in low power mode. Keep native controls.
+    video.play().catch(() => {});
+  }
+  cards.forEach((card, index) => {
+    card.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+      event.preventDefault();
+      play(index);
+    });
+  });
+  video.addEventListener('error', () => {
+    if (player.open && video.hasAttribute('src')) error.hidden = false;
+  });
+  for (const button of player.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => play(current + Number(button.dataset.step)));
+  }
+  player.addEventListener('keydown', event => {
+    if (event.target === video || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      play(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  let startTouch;
+  player.addEventListener('touchstart', event => {
+    const point = event.touches[0];
+    const frame = video.getBoundingClientRect();
+    startTouch = event.touches.length === 1 && point.clientY > frame.top && point.clientY < frame.bottom - 75 ? point : null;
+  }, { passive: true });
+  player.addEventListener('touchend', event => {
+    if (!startTouch || event.touches.length) return;
+    const point = event.changedTouches[0];
+    const dx = point.clientX - startTouch.clientX;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(point.clientY - startTouch.clientY)) play(current + (dx < 0 ? 1 : -1));
+    startTouch = null;
+  }, { passive: true });
+  function stop() {
+    video.pause();
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
+  }
+  player.querySelector('.icon-button').addEventListener('click', () => player.close());
+  player.querySelector('.film-actions a').addEventListener('click', () => {
+    stop();
+    player.close();
+  });
+  player.addEventListener('click', event => {
+    if (event.target !== player) return;
+    const box = player.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) player.close();
+  });
+  player.addEventListener('close', () => {
+    if (!player.open && video.hasAttribute('src')) stop();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && player.open) video.pause();
+  });
+}

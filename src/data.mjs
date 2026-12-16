@@ -43,6 +43,16 @@ export const directions = [
   { slug: 'pricemassage', image: 'massage', title: 'Массаж', label: 'Массаж', heading: 'Массаж и уход за телом', summary: 'Ручной и аппаратный массаж, программы ухода за телом.', details: ['Ручной массаж', 'Аппаратный массаж', 'Обёртывания и уход за телом'] },
 ];
 
+export const stories = [
+  { slug: 'blonde', title: 'Мягкий блонд', duration: '0:39' },
+  { slug: 'dark', title: 'Тёмное каре', duration: '0:15' },
+  { slug: 'pixie', title: 'Стрижка пикси', duration: '0:13' },
+  { slug: 'cherry', title: 'Вишнёвый боб', duration: '0:49' },
+  { slug: 'honey', title: 'Тёплый оттенок', duration: '0:44' },
+  { slug: 'silver', title: 'Серебристая пикси', duration: '0:51' },
+  { slug: 'volume', title: 'Объёмное каре', duration: '0:19' },
+];
+
 export const gallery = [
   { image: 'look-color', label: 'Тёплый оттенок волос' },
   { image: 'look-cut', label: 'Каре с мягкой укладкой' },
