@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import app from '../dist/server/index.js';
 import { branches } from '../src/data.mjs';
-import { availableStaff, selectedBooking, serviceGroups, widgetPriceGroups } from '../src/yclients.mjs';
+import { serviceGroups, widgetPriceGroups } from '../src/yclients.mjs';
 
 const preview = 'https://preview.example';
 const request = (path, host = preview) => app.fetch(new Request(host + path));
@@ -73,17 +73,43 @@ test('sets production canonical routes and keeps legacy documents available', as
   assert.equal((await request('/filial-ne-sushestvuet')).status, 404);
 });
 
-test('preserves the selected service and uses prices and public avatars from YCLIENTS', () => {
+test('preserves the service and opens the branch calendar without a chosen staff member', () => {
   const [branch] = branches;
   const groups = serviceGroups({
     categories: [{ id: 10, title: 'Маникюр' }],
     services: [{ id: 2041000, title: 'Маникюр с покрытием', category_id: 10, price_min: '2300', price_max: 2900 }],
   }, branch);
   assert.equal(groups[0].services[0].min, 2300);
-  assert.equal(groups[0].services[0].booking, 'https://n9005.yclients.com/company/28553/personal/select-time?o=m-1s2041000');
-  assert.equal(selectedBooking(branch, 'staff', 42), 'https://n9005.yclients.com/company/28553/personal/select-services?o=m42');
-  assert.equal(availableStaff([{ id: 42, name: 'Мастер', avatar: 'https://assets.yclients.com/master.webp' }], branch)[0].avatar,
-    'https://assets.yclients.com/master.webp');
+  assert.equal(groups[0].services[0].booking, 'https://n1938485.yclients.ru/company/28553/personal/select-time?o=m-1s2041000');
+});
+
+test('retired staff URLs redirect to services and staff profiles stay out of the site', async () => {
+  for (const path of ['/mastera', '/mastera/']) {
+    const result = await request(path);
+    assert.equal(result.status, 301);
+    assert.equal(result.headers.get('Location'), preview + '/uslugi');
+  }
+  const sitemap = await (await request('/sitemap.xml')).text();
+  assert.doesNotMatch(sitemap, /mastera/);
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
+  assert.ok(paths.length > 0);
+  for (const path of [...paths, '/zapis', '/404', '/site.js']) {
+    const text = await (await request(path)).text();
+    assert.doesNotMatch(text, /\/mastera|#masters|data-staff|\/media\/team|\/masters\/|id="(?:masters|team)"|select-master|[?&]o=m\d|выбрать мастера|к (?:выбранному )?мастеру|>Мастера<|Вся команда/i, path);
+  }
+});
+
+test('the connected catalog only fetches services and only returns service data', async (context) => {
+  const calls = [];
+  context.mock.method(globalThis, 'fetch', async url => {
+    calls.push(url);
+    return Response.json({ success: true, data: { services: [{ id: 45, title: 'Стрижка', price_min: 1200 }] } });
+  });
+  const response = await app.fetch(new Request(preview + '/api/catalog/peredovikov'), { YCLIENTS_PARTNER_TOKEN: 'test' });
+  assert.deepEqual(calls, ['https://api.yclients.ru/api/v1/book_services/28553?without_seances=1']);
+  const data = await response.json();
+  assert.deepEqual(Object.keys(data).sort(), ['available', 'groups']);
+  assert.equal(data.groups[0].services[0].booking, 'https://n1938485.yclients.ru/company/28553/personal/select-time?o=m-1s45');
 });
 
 test('shows the public price list without a token, even if GitHub is unavailable', async (context) => {
@@ -93,8 +119,12 @@ test('shows the public price list without a token, even if GitHub is unavailable
     const data = await result.json();
     assert.equal(result.status, 200);
     assert.equal(data.available, true);
+    assert.equal('staff' in data, false);
     const services = data.groups.flatMap((group) => group.services);
     assert.ok(services.length);
+    for (const service of services) {
+      assert.equal(new URL(service.booking).searchParams.get('o'), 'm-1s' + service.id);
+    }
     const item = services[0];
     assert.ok(item.priceLabel);
     assert.equal(new URL(item.booking).hostname, new URL(branch.booking).hostname);
@@ -104,39 +134,44 @@ test('shows the public price list without a token, even if GitHub is unavailable
   }
 });
 
-test('contacts, offers, cookie information and teams have standalone pages', async () => {
+test('contacts, offers and cookie information have standalone pages', async () => {
   const home = await (await request('/')).text();
-  for (const path of ['/kontakty', '/akcii', '/cookies', '/mastera']) {
+  for (const path of ['/kontakty', '/akcii', '/cookies']) {
     assert.ok(home.includes('href="' + path + '"'));
     assert.equal((await request(path)).status, 200);
   }
   assert.doesNotMatch(home, /От новой стрижки/);
   const contacts = await (await request('/kontakty')).text();
-  const team = await (await request('/mastera')).text();
   const offers = await (await request('/akcii')).text();
   for (const b of branches) {
     assert.ok(contacts.includes('data-locate="' + b.latitude + ',' + b.longitude + '"'));
-    assert.ok(team.includes('id="team-' + b.slug + '"'));
-    assert.ok(team.includes('n9005.yclients.com/company/' + b.company + '/personal/select-services?o=m'));
-
   }
   assert.ok(offers.includes('href="/calendar"'));
-  assert.match(team, /<img src="https:\/\/assets\.yclients\.com\/masters\//);
 });
 
-test('desktop, hero, footer and mobile booking buttons open the intended YCLIENTS screen', async () => {
-  const network = 'https://n9005.yclients.com/select-city/1/select-branch?previousStepUrl=%2Fcompany%2F28553%2Fpersonal%2Fmenu%3Fo%3D&o=';
-  const locations = { peredovikov: 28553, kondratevskiy: 214889, lyzhnyy: 649092, bryantseva: 881357 };
-  const routes = ['/', '/akcii', '/mastera', '/kontakty', '/uslugi', '/cashback', ...Object.keys(locations).map(slug => '/' + slug)];
+test('general booking opens four salons, each branch goes straight to its own services', async () => {
+  const locations = { peredovikov: [1938485,28553], kondratevskiy: [1938486,214889], lyzhnyy: [1938621,649092], bryantseva: [1938624,881357] };
+  const urls = Object.fromEntries(Object.entries(locations).map(([slug, [widget, company]]) =>
+    [slug, 'https://n' + widget + '.yclients.ru/company/' + company + '/personal/select-services?o=m-1']));
+  const routes = ['/', '/akcii', '/kontakty', '/uslugi', '/cashback', '/pricevolosy', '/zapis', ...Object.keys(locations).map(slug => '/' + slug)];
   for (const path of routes) {
     const html = await (await request(path)).text();
-    const company = locations[path.slice(1)];
-    const expected = company ? 'https://n9005.yclients.com/company/' + company + '/personal/menu?o=' : network;
+    const direct = urls[path.slice(1)];
     const buttons = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
       .filter(([, , content]) => ['Онлайн-запись', 'Записаться онлайн'].includes(content.replace(/<[^>]*>/g, '').trim()));
     assert.ok(buttons.length >= 3, path);
-    for (const [, href] of buttons) assert.equal(href.replaceAll('&amp;', '&'), expected, path);
-    assert.doesNotMatch(html, /href="https:\/\/n\d+\.yclients\.(?:ru|com)\/?"/);
+    for (const [button, href] of buttons) {
+      assert.equal(href, direct || '/zapis', path);
+      assert.equal(button.includes('data-book-open'), !direct);
+    }
+    if (direct) {
+      assert.doesNotMatch(html, /data-book-open|<dialog/);
+    } else {
+      const dialog = html.match(/<dialog\b[^>]*>([\s\S]+?)<\/dialog>/)?.[1];
+      assert.ok(dialog, path);
+      assert.deepEqual([...dialog.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), Object.values(urls));
+    }
+    assert.doesNotMatch(html, /n9005\.yclients|personal\/menu|select-master/);
   }
 });
 

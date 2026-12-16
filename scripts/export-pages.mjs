@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-export async function exportPages({ directory, basePath, pages, assets, redirects, priceSnapshots, staffSnapshots = {} }) {
+export async function exportPages({ directory, basePath, pages, assets, redirects, priceSnapshots }) {
   if (!/^(?:\/[A-Za-z0-9._-]+)*\/?$/.test(basePath) || basePath.split('/').some((part) => part === '.' || part === '..')) {
     throw new Error('Invalid GitHub Pages base path');
   }
@@ -24,9 +24,16 @@ export async function exportPages({ directory, basePath, pages, assets, redirect
   }
 
   const outputs = [];
+  // Static hosting has no HTTP redirects for retired local pages.
+  for (const [from, to] of Object.entries(redirects)) {
+    if (!Object.hasOwn(pages, to) || Object.hasOwn(pages, from)) continue;
+    const href = localLink(from);
+    const redirect = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>WOW FOR YOU</title></head><body><a href="${href}">Перейти на страницу</a></body></html>`;
+    outputs.push(put(from.slice(1) + '/index.html', redirect));
+  }
   const catalogUrls = {};
   for (const [slug, groups] of Object.entries(priceSnapshots)) {
-    const content = JSON.stringify({ available: true, groups, staff: staffSnapshots[slug] || [] }) + '\n';
+    const content = JSON.stringify({ available: true, groups }) + '\n';
     const version = createHash('sha256').update(content).digest('hex').slice(0, 12);
     const filename = 'catalog/' + slug + '.json';
     catalogUrls[slug] = prefix + '/' + filename + '?v=' + version;

@@ -1,4 +1,4 @@
-import { branches, bookingOrigin } from './data.mjs';
+import { branches } from './data.mjs';
 import { icon } from './icons.mjs';
 
 export const escape = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
@@ -30,25 +30,6 @@ export function contactList() {
     <p>Ежедневно 10:00-22:00</p><a class="contact-tel" href="tel:+${b.phone.replace(/\D/g,'')}">${b.phone}</a>
     <div class="contact-actions"><a href="${b.map}" data-locate="${b.latitude},${b.longitude}" data-map-view="${escape(yandexMapUrl([b]))}" data-map-label="${b.name}">На карте</a>
     <a href="${escape(b.route)}">Маршрут</a><a href="${b.booking}">Записаться</a></div></article>`).join('') + '</div>';
-}
-
-export function staffCards(staff, branch, showBranch = false) {
-  if (!staff?.length) return '<a class="text-link" href="' + bookingOrigin + '/company/' + branch.company + '/personal/select-master">Выбрать мастера в YCLIENTS</a>';
-  return '<div class="person-grid">' + staff.map(p => {
-    const firstSentence = p.role.split(/\.\s+/u)[0].replace(/\.$/, '');
-    const initials = p.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('');
-    const preferred = p.portrait ? ' srcset="' + escape(p.portrait.url) + ' 1x" style="max-width:' + Math.floor(p.portrait.width / 2) + 'px;max-height:' + Math.floor(p.portrait.height / 2) + 'px"' : '';
-    const portrait = p.avatar ? '<img src="' + escape(p.avatar) + '"' + preferred + ' alt="" loading="lazy" decoding="async">' : '<span aria-hidden="true">' + escape(initials) + '</span>';
-    return `<article class="person"><a class="person-photo" href="${escape(p.booking)}" aria-label="Записаться к мастеру ${escape(p.name)}">${portrait}</a>
-      <div class="person-info">${showBranch ? '<small>' + branch.name + '</small>' : ''}<h3>${escape(p.name)}</h3><p>${escape(firstSentence)}</p>
-      <a class="text-link" href="${escape(p.booking)}">Записаться к мастеру</a></div></article>`;
-  }).join('') + '</div>';
-}
-
-export function branchTeam(staff, branch) {
-  if (!staff?.length) return staffCards([], branch);
-  const more = staff.slice(4);
-  return staffCards(staff.slice(0, 4), branch) + (more.length ? '<details class="team-more"><summary>Все мастера салона (' + staff.length + ')</summary>' + staffCards(more, branch) + '</details>' : '');
 }
 
 export function offerList() {

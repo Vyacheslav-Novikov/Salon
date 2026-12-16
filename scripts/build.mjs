@@ -3,8 +3,8 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { exportPages } from './export-pages.mjs';
 import { branches, directions, legacyPaths, legacyRedirects, origin } from '../src/data.mjs';
-import { availableStaff, widgetPriceGroups } from '../src/yclients.mjs';
-import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, promotionDetailPage, teamPage } from '../src/pages.mjs';
+import { widgetPriceGroups } from '../src/yclients.mjs';
+import { bookingPage, branchPage, homePage, missingPage, servicePage, contactsPage, cookiesPage, offersPage, promotionDetailPage } from '../src/pages.mjs';
 
 import { promotionDetails } from '../src/promotions.mjs';
 
@@ -16,18 +16,14 @@ const pages = {
   '/404': missingPage(),
 };
 const priceSnapshots = {};
-const staffSnapshots = {};
 for (const branch of branches) {
   const snapshotFile = new URL('../catalog/' + branch.slug + '.json', import.meta.url);
   const snapshot = JSON.parse(await readFile(snapshotFile, 'utf8'));
   const groups = widgetPriceGroups(snapshot, branch);
   priceSnapshots[branch.slug] = groups;
-  const staff = availableStaff(snapshot.staff || [], branch);
-  staffSnapshots[branch.slug] = staff;
-  pages['/' + branch.slug] = branchPage(branch, groups, staff);
+  pages['/' + branch.slug] = branchPage(branch, groups);
 }
-pages['/'] = homePage(staffSnapshots);
-pages['/mastera'] = teamPage(staffSnapshots);
+pages['/'] = homePage();
 pages['/akcii'] = offersPage(priceSnapshots);
 for (const [slug, detail] of Object.entries(promotionDetails)) pages['/' + slug] = promotionDetailPage(slug, detail);
 for (const service of directions) pages['/' + service.slug] = servicePage(service);
@@ -66,11 +62,11 @@ if (process.argv.includes('--pages')) {
   await exportPages({
     directory: new URL('../dist-pages/', import.meta.url),
     basePath: process.env.PAGES_BASE_PATH ?? '/Salon',
-    pages, assets, redirects, priceSnapshots, staffSnapshots,
+    pages, assets, redirects, priceSnapshots,
   });
 } else {
   const code = await Promise.all(['yclients', 'worker'].map((name) => readFile(new URL('../src/' + name + '.mjs', import.meta.url), 'utf8')));
-  const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots, staffSnapshots };
+  const constants = { pages, sitemap, assets, redirects, catalogBranches, origin, priceSnapshots };
   const declarations = Object.entries(constants).map(([key, value]) => 'const ' + key + ' = ' + JSON.stringify(value) + ';');
   const directory = new URL('../dist/server/', import.meta.url);
   await mkdir(directory, { recursive: true });

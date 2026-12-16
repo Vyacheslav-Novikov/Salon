@@ -16,17 +16,16 @@ async function publicCatalog(branch) {
 async function serveCatalog(request, env, branch) {
   if (!branch) return new Response(null, { status: 404 });
   const cache = globalThis.caches?.default;
-  const cacheKey = new Request(new URL('/api/catalog/' + branch.slug, request.url));
+  const cacheKey = new Request(new URL('/api/catalog/' + branch.slug + '?v=services', request.url));
   const cached = await cache?.match(cacheKey).catch(() => undefined);
   if (cached) return cached;
   const catalog = await readCatalog(branch, env.YCLIENTS_PARTNER_TOKEN);
   const groups = catalog?.groups.length ? catalog.groups : await publicCatalog(branch);
-  const staff = catalog?.staff?.length ? catalog.staff : staffSnapshots[branch.slug] || [];
-  if (!groups.length && !staff.length) {
+  if (!groups.length) {
     return Response.json({ available: false }, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '180' } });
   }
-  const response = Response.json({ available: true, groups, staff }, {
-    headers: { 'Cache-Control': 'public, max-age=' + (catalog?.complete ? 180 : 900) },
+  const response = Response.json({ available: true, groups }, {
+    headers: { 'Cache-Control': 'public, max-age=' + (catalog?.groups.length ? 180 : 900) },
   });
   if (cache) await cache.put(cacheKey, response.clone()).catch(() => {});
   return response;
@@ -68,13 +67,13 @@ export default {
       return head ? new Response(null, { status: response.status, headers: response.headers }) : response;
     }
     if (Object.hasOwn(assets, path)) return serveAsset(assets[path], head);
-    if (Object.hasOwn(redirects, path)) {
-      const target = new URL(redirects[path], url.origin);
+    const trimmed = path === '/' ? path : path.replace(/\/+$/, '');
+    if (Object.hasOwn(redirects, trimmed)) {
+      const target = new URL(redirects[trimmed], url.origin);
       target.search = url.search;
       return Response.redirect(target, target.origin === url.origin ? 301 : 302);
     }
 
-    const trimmed = path === '/' ? path : path.replace(/\/+$/, '');
     if (trimmed !== path && Object.hasOwn(pages, trimmed)) {
       return Response.redirect(new URL(trimmed + url.search, url.origin), 301);
     }

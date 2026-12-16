@@ -1,14 +1,11 @@
 export const origin = 'https://artstyle4you.ru';
 export const brandName = 'WOW FOR YOU';
-export const bookingOrigin = 'https://n9005.yclients.com';
-export const networkBooking = bookingOrigin + '/select-city/1/select-branch?previousStepUrl=%2Fcompany%2F28553%2Fpersonal%2Fmenu%3Fo%3D&o=';
 
 const makeBranch = (branch) => ({
   ...branch,
   locationName: branch.name[0].toLowerCase() + branch.name.slice(1),
   route: 'https://yandex.ru/maps/?' + new URLSearchParams({ mode: 'routes', rtext: '~' + branch.latitude + ',' + branch.longitude, rtt: 'auto' }),
-  booking: bookingOrigin + '/company/' + branch.company + '/personal/menu?o=',
-  widgetOrigin: 'https://n' + branch.widget + '.yclients.ru',
+  booking: 'https://n' + branch.widget + '.yclients.ru/company/' + branch.company + '/personal/select-services?o=m-1',
   map: 'https://yandex.ru/maps/-/' + branch.mapId,
   photo: '/media/' + branch.slug + '.webp',
   address: branch.street + ', ' + branch.house,
@@ -69,6 +66,7 @@ export const legacyPaths = [
 ];
 
 export const legacyRedirects = {
+  '/mastera': '/uslugi',
   '/price': '/uslugi',
   '/onlinerezerved': '/zapis',
 };

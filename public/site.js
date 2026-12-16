@@ -214,43 +214,8 @@ function renderServices(container, groups) {
   applyFilter();
 }
 
-function renderStaff(container, staff) {
-  const cards = node('div', 'staff-grid');
-  for (const master of staff) {
-    const card = node('article', 'staff-card');
-    if (master.avatar) {
-      const photo = node('div', 'staff-photo');
-      const img = node('img');
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      if (master.portrait) {
-        img.srcset = master.portrait.url + ' 1x';
-        img.style.maxWidth = Math.floor(master.portrait.width / 2) + 'px';
-        img.style.maxHeight = Math.floor(master.portrait.height / 2) + 'px';
-      } else {
-        img.addEventListener('load', () => {
-          img.style.maxWidth = Math.floor(img.naturalWidth / 2) + 'px';
-          img.style.maxHeight = Math.floor(img.naturalHeight / 2) + 'px';
-        }, { once: true });
-      }
-      img.src = master.avatar;
-      img.alt = '';
-      photo.append(img);
-      card.append(photo);
-    }
-    const info = node('div', 'staff-info');
-    info.append(node('h3', '', master.name));
-    if (master.role) info.append(node('p', '', master.role));
-    info.append(bookingLink(master.booking, 'Записаться', 'Выбрать мастера: ' + master.name));
-    card.append(info);
-    cards.append(card);
-  }
-  container.replaceChildren(cards);
-}
-
 const catalog = document.querySelector('[data-catalog]');
 if (catalog) {
-  const staff = document.querySelector('[data-staff]');
   const services = catalog.querySelector('[data-services]');
   const catalogUrl = catalog.dataset.catalogUrl || '/api/catalog/' + encodeURIComponent(catalog.dataset.catalog);
   fetch(catalogUrl, {
@@ -261,7 +226,6 @@ if (catalog) {
     return response.json();
   }).then((data) => {
     if (data.groups?.length) renderServices(services, data.groups);
-    if (data.staff?.length && !catalog.dataset.catalogUrl) renderStaff(staff, data.staff);
   }).catch(() => {
     // Direct links to YCLIENTS stay available during an upstream outage.
   });

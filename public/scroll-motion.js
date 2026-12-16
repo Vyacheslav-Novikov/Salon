@@ -6,7 +6,7 @@ function startMotion(gsap, ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const selector = '[data-reveal], .section-bar, .team-preview > div, .offer-list > article, .offer-photo, .gallery-grid > img';
+    const selector = '[data-reveal], .section-bar, .offer-list > article, .offer-photo, .gallery-grid > img';
     const blocks = gsap.utils.toArray(selector).filter(block => block.getBoundingClientRect().top >= innerHeight * .85);
     const small = matchMedia('(max-width: 700px)').matches;
     if (blocks.length) gsap.set(blocks, { opacity: .08, y: small ? 28 : 48 });

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { exportPages } from '../scripts/export-pages.mjs';
 import { branches } from '../src/data.mjs';
-import { branchPage, homePage } from '../src/pages.mjs';
+import { branchPage, homePage, servicePage } from '../src/pages.mjs';
 
 test('exports links, assets, and prices under the repository path', async () => {
   const temporary = await mkdtemp(join(tmpdir(), 'salon-pages-'));
@@ -15,9 +15,9 @@ test('exports links, assets, and prices under the repository path', async () => 
   try {
     await exportPages({
       directory, basePath: '/Salon',
-      pages: { '/': homePage(), '/peredovikov': branchPage(branch) },
+      pages: { '/': homePage(), '/peredovikov': branchPage(branch), '/uslugi': servicePage() },
       assets: { '/styles.css': ['text/css', Buffer.from('body {}').toString('base64')] },
-      redirects: { '/pravila': 'https://project4327755.tilda.ws/pravila' },
+      redirects: { '/pravila': 'https://project4327755.tilda.ws/pravila', '/mastera': '/uslugi' },
       priceSnapshots: { peredovikov: [{ title: 'Маникюр', services: [] }] },
     });
     const home = await readFile(new URL('index.html', directory), 'utf8');
@@ -31,6 +31,10 @@ test('exports links, assets, and prices under the repository path', async () => 
     assert.ok(branchHtml.includes(branch.booking));
     const catalog = JSON.parse(await readFile(new URL('catalog/peredovikov.json', directory), 'utf8'));
     assert.equal(catalog.groups[0].title, 'Маникюр');
+    assert.equal('staff' in catalog, false);
+    const retired = await readFile(new URL('mastera/index.html', directory), 'utf8');
+    assert.ok(retired.includes('http-equiv="refresh" content="0;url=/Salon/uslugi/"'));
+    assert.doesNotMatch(home + branchHtml + retired, /\/mastera|select-master|data-staff|\/media\/team/);
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

@@ -1,8 +1,3 @@
-export const bookingSteps = {
-  service: 'select-time',
-  staff: 'select-services',
-};
-
 function displayText(value) {
   return typeof value === 'string' ? value.replace(/[\u2012-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim() : '';
 }
@@ -50,20 +45,6 @@ function serviceLabel(value) {
     .replace(/"\s*([^"]+?)\s*"/g, '«$1»');
 }
 
-function roleLabel(value) {
-  return displayText(value)
-    .replace(/^Cтилист/, 'Стилист')
-    .replace(/^ТОП-/, 'Топ-')
-    .replaceAll('Топ- стилист', 'Топ-стилист')
-    .replaceAll('Эксперт- массажист', 'Эксперт-массажист')
-    .replace(/^(Мастер|Стилист) парикмахер(?=,|$)/, '$1-парикмахер')
-    .replace('Мастер маникюра и педикюру', 'Мастер маникюра и педикюра')
-    .replace('Массажист ручные техники массажа', 'Массажист, ручные техники массажа')
-    .replace('Топ-специалист Массажист', 'Топ-специалист по массажу')
-    .replace(/ с опытом с (\d{4}) года/, ', в профессии с $1 года')
-    .replace('С 2005 года в обучение в центре GOLDWELL и на десятках профильных семинаров.', 'Прошла обучение в центре GOLDWELL и на профильных семинарах.');
-}
-
 function numericId(value) {
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
@@ -75,20 +56,8 @@ function cost(value) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-export function selectedBooking(branch, kind, id) {
-  const choice = kind === 'service' ? 'm-1s' + id : 'm' + id;
-  return new URL('/company/' + branch.company + '/personal/' + bookingSteps[kind] + '?o=' + choice, branch.booking).href;
-}
-
-function avatarSource(value) {
-  if (!value) return '';
-  try {
-    const url = new URL(value);
-    const cdn = /(^|\.)yclients\.(com|ru)$/.test(url.hostname);
-    return cdn && url.protocol === 'https:' ? url.href : '';
-  } catch {
-    return '';
-  }
+function serviceBooking(branch, id) {
+  return new URL('/company/' + branch.company + '/personal/select-time?o=m-1s' + id, branch.booking).href;
 }
 
 export function serviceGroups(data, branch) {
@@ -111,7 +80,7 @@ export function serviceGroups(data, branch) {
       isOffer: isOffer(categories.get(category) || '', title),
       min: cost(service.price_min),
       max: cost(service.price_max),
-      booking: selectedBooking(branch, 'service', id),
+      booking: serviceBooking(branch, id),
     });
   }
   const ordered = new Set([...categories.keys(), ...groupLists.keys()]);
@@ -119,26 +88,6 @@ export function serviceGroups(data, branch) {
     title: categories.get(id) || 'Другие услуги',
     services: groupLists.get(id),
   }));
-}
-
-export function availableStaff(data, branch) {
-  const entries = Array.isArray(data) ? data : data.staff || [];
-  return entries.flatMap((item) => {
-    const id = numericId(item.id);
-    const name = displayText(item.name).replace(/^Лапшина Илона алексеевна$/, 'Лапшина Илона Алексеевна');
-    if (!id || !name || item.bookable === false || item.is_bookable === false) return [];
-    const portrait = item.portrait;
-    const hasLocalPhoto = portrait && new RegExp('^' + id + '-[a-f0-9]{12}\\.webp$').test(portrait.file) &&
-      numericId(portrait.width) && numericId(portrait.height);
-    return [{
-      id,
-      name,
-      role: roleLabel(item.specialization) || roleLabel(item.position?.title),
-      avatar: avatarSource(item.avatar_big) || avatarSource(item.avatar),
-      ...(hasLocalPhoto ? { portrait: { url: '/media/team/' + portrait.file, width: portrait.width, height: portrait.height } } : {}),
-      booking: selectedBooking(branch, 'staff', id),
-    }];
-  });
 }
 
 export function widgetPriceGroups(data, branch) {
@@ -151,7 +100,7 @@ export function widgetPriceGroups(data, branch) {
       const title = serviceLabel(item.title);
       const price = displayText(item.price).replace(/\s+/g, ' ');
       if (!id || !title || !price || price.length > 44) return [];
-      return [{ id, title, isOffer: isOffer(category, title), priceLabel: price, booking: selectedBooking(branch, 'service', id) }];
+      return [{ id, title, isOffer: isOffer(category, title), priceLabel: price, booking: serviceBooking(branch, id) }];
     });
     return services.length ? [{ title: category, services }] : [];
   });
@@ -174,13 +123,10 @@ async function yclients(endpoint, partnerToken) {
 
 export async function readCatalog(branch, partnerToken) {
   if (!partnerToken) return null;
-  const result = await Promise.allSettled([
-    yclients('book_services/' + branch.company + '?without_seances=1', partnerToken)
-      .then((data) => serviceGroups(data, branch)),
-    yclients('book_staff/' + branch.company + '?without_seances=1', partnerToken)
-      .then((data) => availableStaff(data, branch)),
-  ]);
-  if (result.every(({ status }) => status === 'rejected')) return null;
-  const [services, staff] = result;
-  return { groups: services.value || [], staff: staff.value || [], complete: result.every(({ status }) => status === 'fulfilled') };
+  try {
+    const data = await yclients('book_services/' + branch.company + '?without_seances=1', partnerToken);
+    return { groups: serviceGroups(data, branch) };
+  } catch {
+    return null;
+  }
 }
