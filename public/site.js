@@ -54,16 +54,6 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-const cookieNotice = document.querySelector('[data-cookie-notice]');
-if (cookieNotice && !document.cookie.split('; ').includes('wow_notice=1')) {
-  cookieNotice.hidden = false;
-  cookieNotice.querySelector('button').addEventListener('click', () => {
-    const base = new URL('.', import.meta.url).pathname;
-    document.cookie = 'wow_notice=1; Max-Age=15552000; Path=' + base + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-    cookieNotice.hidden = true;
-  });
-}
-
 const bookingButton = document.querySelector('.editorial-actions .button, .cover-actions .button, .hero-actions .button-primary');
 if (bookingButton && 'IntersectionObserver' in window) {
   const dock = document.querySelector('.mobile-book');
@@ -74,9 +64,21 @@ if (bookingButton && 'IntersectionObserver' in window) {
   }, { rootMargin: '-61px 0px 0px', threshold: 0.5 }).observe(bookingButton);
 }
 
-const mapFrame = document.querySelector('iframe[data-map]');
-if (mapFrame) {
-  const mapLink = mapFrame.parentElement.querySelector('.map-external');
+function prepareMap(template) {
+  // Keep the iframe outside the live document until a choice or a one-time request.
+  const mapFrame = template.content.querySelector('iframe[data-map]');
+  const mapLink = template.parentElement.querySelector('.map-external');
+  const prompt = template.parentElement.querySelector('[data-map-prompt]');
+  const once = prompt.querySelector('[data-map-once]');
+  function showMap(enabled) {
+    if (enabled && !mapFrame.isConnected) prompt.replaceWith(mapFrame);
+    if (!enabled && mapFrame.isConnected) mapFrame.replaceWith(prompt);
+  }
+  once.hidden = false;
+  once.addEventListener('click', () => {
+    showMap(true);
+    mapFrame.focus({ preventScroll: true });
+  });
   const views = document.querySelectorAll('[data-map-view]');
   for (const link of views) {
     link.addEventListener('click', (event) => {
@@ -84,15 +86,82 @@ if (mapFrame) {
       event.preventDefault();
       if (mapFrame.src !== link.dataset.mapView) mapFrame.src = link.dataset.mapView;
       mapFrame.title = 'Яндекс Карты. ' + link.dataset.mapLabel;
+      prompt.querySelector('[data-map-title]').textContent = link.dataset.mapLabel;
       mapLink.href = link.href;
       for (const filter of document.querySelectorAll('.map-filters a')) {
         if (filter.dataset.mapView === link.dataset.mapView) filter.setAttribute('aria-current', 'true');
         else filter.removeAttribute('aria-current');
       }
-      if (link.hasAttribute('data-locate')) mapFrame.scrollIntoView({block: 'center', behavior: 'instant'});
+      if (link.hasAttribute('data-locate')) {
+        (mapFrame.isConnected ? mapFrame : once).scrollIntoView({block: 'center', behavior: 'instant'});
+      }
     });
   }
+  return showMap;
 }
+
+function setupCookiePreferences() {
+  const notice = document.querySelector('[data-cookie-notice]');
+  const settings = document.querySelector('.cookie-dialog');
+  const maps = Array.from(document.querySelectorAll('[data-map-template]'), prepareMap);
+  const statuses = document.querySelectorAll('[data-cookie-status]');
+  const base = new URL('.', import.meta.url).pathname;
+  let lastSaved;
+
+  function readChoice() {
+    try {
+      // The old value 1 only meant that the visitor had dismissed the notice.
+      return document.cookie.match(/(?:^|;\s*)wow_notice=(maps-on|maps-off)(?:;|$)/)?.[1] ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function apply(next, saved = next) {
+    lastSaved = saved;
+    notice.hidden = next !== null;
+    const message = next === 'maps-on' ? 'Автоматическая загрузка карт разрешена.'
+      : next === 'maps-off' ? 'Карты загружаются только по запросу.' : 'Вы ещё не выбрали настройки cookie.';
+    for (const status of statuses) {
+      status.textContent = message + (saved !== next ? ' Браузер не сохранил выбор. Он действует только на этой странице.' : '');
+    }
+    for (const showMap of maps) showMap(next === 'maps-on');
+  }
+
+  for (const link of document.querySelectorAll('[data-cookie-settings]')) {
+    if (typeof settings.showModal !== 'function') continue;
+    link.hidden = false;
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      settings.showModal();
+    });
+  }
+  for (const button of document.querySelectorAll('[data-cookie-choice]')) {
+    button.addEventListener('click', () => {
+      const next = button.dataset.cookieChoice;
+      try {
+        document.cookie = 'wow_notice=' + next + '; Max-Age=15552000; Path=' + base + '; SameSite=Lax' +
+          (location.protocol === 'https:' ? '; Secure' : '');
+      } catch { /* Apply this choice on the current page when storage is blocked. */ }
+      if (settings.open) settings.close();
+      apply(next, readChoice());
+    });
+  }
+  function refresh() {
+    const saved = readChoice();
+    if (saved !== lastSaved) apply(saved);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) apply(readChoice());
+  });
+  apply(readChoice());
+}
+
+setupCookiePreferences();
 
 function node(tag, className, text) {
   const element = document.createElement(tag);

@@ -20,7 +20,14 @@ export function salonMap(locations = branches) {
   const title = single ? `Салон, ${locations[0].address}` : 'Четыре салона WOW FOR YOU в Санкт-Петербурге';
   const viewLink = (label, group, active = false) => `<a href="${escape(yandexMapUrl(group, false))}" data-map-view="${escape(yandexMapUrl(group))}" data-map-label="${escape(label)}"${active ? ' aria-current="true"' : ''}>${label}</a>`;
   const filters = single ? '' : `<nav class="map-filters" aria-label="Показать на карте">${viewLink('Все салоны', locations, true)}${locations.map(b => viewLink(b.name, [b])).join('')}</nav>`;
-  return `<div class="map-block">${filters}<iframe class="salon-map" data-map="${coords}" title="Яндекс Карты. ${escape(title)}" src="${escape(yandexMapUrl(locations))}" loading="lazy" allowfullscreen></iframe>
+  return `<div class="map-block">${filters}
+    <template data-map-template><iframe class="salon-map" data-map="${coords}" title="Яндекс Карты. ${escape(title)}" src="${escape(yandexMapUrl(locations))}" loading="lazy" allowfullscreen></iframe></template>
+    <div class="salon-map map-prompt" data-map-prompt>
+      ${icon('pin', 32)}
+      <strong data-map-title>${escape(title)}</strong>
+      <p>При загрузке карты Яндекс получит ваш IP-адрес и сможет использовать cookie.</p>
+      <button type="button" class="button button-outline" data-map-once hidden>Показать карту один раз</button>
+    </div>
     <a class="map-external text-link" href="${escape(single ? locations[0].map : yandexMapUrl(locations, false))}">Открыть в Яндекс Картах</a></div>`;
 }
 

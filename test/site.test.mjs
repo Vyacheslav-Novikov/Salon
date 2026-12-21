@@ -196,17 +196,39 @@ test('the video gallery keeps the booking context without preloading movies', as
   assert.doesNotMatch(otherPage, /<video\b/);
 });
 
-test('embeds Russian Yandex maps with the four branch points and individual branch views', async () => {
+test('keeps the Russian Yandex maps inert before a choice, including individual branch views', async () => {
   for (const [path, points] of [['/', branches], ['/kontakty', branches], ...branches.map(branch => ['/' + branch.slug, [branch]])]) {
     const html = await (await request(path)).text();
-    const iframe = html.match(/<iframe class="salon-map"[^>]+>/)?.[0];
+    const iframe = html.match(/<template data-map-template>(<iframe class="salon-map"[^>]+>)<\/iframe><\/template>/)?.[1];
     assert.ok(iframe, path);
-    const url = new URL(iframe.match(/src="([^"]+)"/)[1].replaceAll('&amp;', '&'));
+    const visible = html.replace(/<template data-map-template>.*?<\/template>/g, '');
+    assert.doesNotMatch(visible, /<iframe|(?:\ssrc|preconnect)="https:\/\/yandex\./);
+    assert.match(visible, /data-map-once/);
+    assert.match(visible, /class="map-external text-link"/);
+    const url = new URL(iframe.match(/\ssrc="([^"]+)"/)[1].replaceAll('&amp;', '&'));
     assert.equal(url.origin + url.pathname, 'https://yandex.ru/map-widget/v1/');
     assert.equal(url.searchParams.get('lang'), 'ru_RU');
     assert.deepEqual(url.searchParams.get('pt').split('~').map(item => item.split(',').slice(0,2).join(',')), points.map(b => `${b.longitude},${b.latitude}`));
     assert.doesNotMatch(html, /OpenStreetMap|Leaflet/i);
   }
+});
+
+test('offers a reversible cookie choice and explains its duration on the policy page', async () => {
+  for (const path of ['/', '/kontakty', '/calendar', '/cookies', '/uslugi', '/zapis', ...branches.map(b => '/' + b.slug)]) {
+    const res = await request(path);
+    const html = await res.text();
+    assert.equal(res.headers.get('set-cookie'), null);
+    assert.match(html, /<footer[\s\S]*data-cookie-settings[\s\S]*<\/footer>/);
+    assert.match(html, /<aside [^>]*data-cookie-notice/);
+    assert.equal(html.match(/data-cookie-choice="maps-on"/g)?.length, 2);
+    assert.equal(html.match(/data-cookie-choice="maps-off"/g)?.length, 2);
+    assert.match(html, /<dialog class="cookie-dialog" aria-labelledby="cookie-title"/);
+    assert.doesNotMatch(html, /wow_notice=1|нажимаете «Понятно»|mc\.yandex|googletagmanager/);
+  }
+  const policy = await (await request('/cookies')).text();
+  assert.match(policy, /wow_notice/);
+  assert.match(policy, /180 дней/);
+  assert.match(policy, /Изменить выбор/);
 });
 
 test('serves every promotion and the published rules for each location locally', async () => {

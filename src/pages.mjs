@@ -56,7 +56,31 @@ function footer(branch) {
     <div><h2>Салоны</h2>${branches.map((branch) => '<a href="' + branchPath(branch) + '">' + branch.address + '</a>').join('')}</div>
     <div><h2>Посетителям</h2><a href="/uslugi">Услуги и цены</a><a href="/calendar#certificates">Подарочные сертификаты</a><a href="/akcii">Акции и бонусы</a><a href="/kontakty">Контакты и карта</a><a href="/cookies">Файлы cookie</a><a href="/pravila">Правила посещения</a><a href="/politica">Политика конфиденциальности</a></div>
     <div><h2>Мы на связи</h2><p>${hours}</p><a href="https://vk.me/artstyle4you">Написать во ВКонтакте</a>${book(branch, 'Записаться онлайн', 'button button-light')}</div>
-  </div><div class="wrap footer-bottom">© WOW FOR YOU</div></footer>`;
+  </div><div class="wrap footer-bottom">© WOW FOR YOU<a href="/cookies" data-cookie-settings aria-haspopup="dialog">Настройки cookie</a></div></footer>`;
+}
+
+function cookiePreferences() {
+  const actions = `<div class="cookie-actions">
+    <button type="button" class="button button-outline" data-cookie-choice="maps-off">Отклонить</button>
+    <button type="button" class="button button-primary" data-cookie-choice="maps-on">Принять</button>
+  </div>`;
+  return `<aside class="cookie-note" data-cookie-notice data-nosnippet hidden aria-label="Файлы cookie">
+    <svg class="cookie-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 3a15 15 0 1 0 14 15 6 6 0 0 1-8-6 7 7 0 0 1-6-9Z" fill="var(--rose)"/>
+      <g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2"/><circle cx="10" cy="22" r="1.6"/><circle cx="19" cy="19" r="2.2"/><circle cx="22" cy="27" r="1.5"/><circle cx="26" cy="5" r="1.8"/><circle cx="32" cy="11" r="1.3"/></g>
+    </svg>
+    <p>Яндекс Карты могут использовать файлы cookie. <a href="/cookies" data-cookie-settings aria-haspopup="dialog">Подробнее</a></p>
+    ${actions}
+  </aside>
+  <dialog class="cookie-dialog" aria-labelledby="cookie-title" data-nosnippet>
+    <div class="dialog-top"><h2 id="cookie-title">Настройки cookie</h2><form method="dialog"><button class="icon-button" aria-label="Закрыть" autofocus>${icon('close')}</button></form></div>
+    <p>При загрузке карты Яндекс получит ваш IP-адрес и сможет сохранить cookie.</p>
+    <p>Разрешите автоматическую загрузку или открывайте карту разово. Запись и звонки доступны всегда.</p>
+    <p>Запомним выбор на 180 дней. Его можно изменить внизу любой страницы.</p>
+    <p data-cookie-status></p>
+    <a class="text-link" href="/cookies">Как работают файлы cookie</a>
+    ${actions}
+  </dialog>`;
 }
 
 function bookingChoices() {
@@ -102,11 +126,11 @@ function shell({ title, description, path, body, branch, image = '/media/beauty-
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
   ${header(branch, path)}
+  ${cookiePreferences()}
   <main id="main">${body}</main>
   ${footer(branch)}
   <div class="mobile-book">${book(branch)}</div>
   ${branch ? '' : dialog()}
-  <aside class="cookie-note" hidden data-cookie-notice aria-label="Файлы cookie"><div>Файл cookie запоминает, что вы закрыли это уведомление. <a href="/cookies">Подробнее</a></div><button type="button">Понятно</button></aside>
 </body>
 </html>`;
 }
@@ -355,5 +379,12 @@ export function promotionDetailPage(slug, detail) {
 
 export function cookiesPage() {
   return shell({title:'Файлы cookie | WOW FOR YOU', path:'/cookies', description:'Как сайт салонов WOW FOR YOU запоминает выбор посетителя и какие внешние сервисы использует.',
-    body:'<section class="simple-page wrap cookie-policy"><h1>Файлы cookie</h1><p>Когда вы нажимаете «Понятно», сайт на 180 дней сохраняет небольшой файл cookie. Он запоминает, что вы уже видели уведомление.</p><p>Вы можете удалить этот файл через настройки браузера. При следующем посещении уведомление появится снова.</p><p>Интерактивные карты загружает сервис Яндекс Карты. Онлайн-запись работает через YCLIENTS. При обращении к этим сервисам браузер передаёт им технические данные запроса.</p><a class="text-link" href="/politica">Политика конфиденциальности салона</a></section>'});
+    body:`<section class="simple-page wrap cookie-policy"><h1>Файлы cookie</h1>
+      <p data-cookie-status role="status"></p>
+      <button type="button" class="button button-outline" data-cookie-settings aria-haspopup="dialog" hidden>Изменить выбор</button>
+      <p>Когда вы нажимаете «Принять» или «Отклонить», мы сохраняем ваш выбор в одном техническом файле cookie <strong>wow_notice</strong> на 180 дней. В нём нет имени, телефона или сведений о записи.</p>
+      <p>С вашего согласия на сайте загружаются Яндекс Карты. При отказе можно показать карту один раз. В обоих случаях при загрузке карты Яндекс получит ваш IP-адрес и данные браузера и может сохранить собственные cookie. <a href="https://yandex.ru/legal/cookies_policy/ru/">Политика Яндекса</a></p>
+      <p>Изменить решение можно в разделе «Настройки cookie» внизу любой страницы. Если вы отключите карты, сайт перестанет загружать их автоматически. Уже сохранённые cookie можно удалить в настройках браузера.</p>
+      <p>Телефоны, ссылки на маршруты и онлайн-запись доступны при любом выборе. При переходе в Яндекс Карты или YCLIENTS действуют правила этих сервисов.</p>
+      <a class="text-link" href="/politica">Политика конфиденциальности салона</a></section>`});
 }
