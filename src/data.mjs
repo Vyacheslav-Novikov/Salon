@@ -73,6 +73,7 @@ export const legacyPaths = [
   'massage', 'haircut', 'salon_spb', 'massage_sale', 'manicur_sale', 'sale_haircut', 'salesandbonus',
   'loyalnost', 'politica', 'franshiza', 'calendar', 'newclients', 'salesclients', 'salesmonths',
   'manicurozon', 'massageozon', 'hairozon', 'newyear', 'vknails', 'vkhair', 'insthair',
+  'tvhair', 'tvmanicur', 'tvmassage', 'threadshair',
 ];
 
 export const legacyRedirects = {

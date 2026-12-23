@@ -249,3 +249,32 @@ test('serves every promotion and the published rules for each location locally',
     assert.equal((await pdf.text()).slice(0,5), '%PDF-');
   }
 });
+
+test('keeps old advertising routes, anchors and parameters on the production domain', async () => {
+  const base = 'https://artstyle4you.ru';
+  for (const alternate of ['http://artstyle4you.ru', 'https://www.artstyle4you.ru', 'http://www.artstyle4you.ru']) {
+    const redirect = await request('/peredovikov?utm_source=vk', alternate);
+    assert.equal(redirect.status, 301);
+    assert.equal(redirect.headers.get('location'), base + '/peredovikov?utm_source=vk');
+  }
+  const home = await request('/', base);
+  assert.equal(home.headers.has('x-robots-tag'), false);
+  const html = await home.text();
+  for (const id of ['price','sale','uslugi','offers']) assert.ok(html.includes('id="' + id + '"'));
+  for (const path of ['/tvhair', '/tvmanicur', '/tvmassage', '/threadshair']) {
+    const redirect = await request(path + '?utm_source=tv', base);
+    assert.equal(redirect.status, 302);
+    assert.equal(redirect.headers.get('location'), 'https://project4327755.tilda.ws' + path + '?utm_source=tv');
+  }
+});
+
+test('missing pages point to the home video gallery and stay out of search', async () => {
+  for (const path of ['/404', '/not-found']) {
+    const response = await request(path, 'https://artstyle4you.ru');
+    assert.equal(response.status, 404);
+    const html = await response.text();
+    assert.ok(html.includes('href="/#video"'));
+    assert.ok(!html.includes('href="#video"'));
+    assert.ok(html.includes('noindex,follow'));
+  }
+});

@@ -255,8 +255,8 @@ export function homePage() {
           <div><dt><span data-count="4" aria-hidden="true">4</span><span class="sr-only">4</span></dt><dd>салона красоты<br>в Санкт-Петербурге</dd></div>
           <div><dt><span aria-hidden="true"><span data-count="20000">20 000</span>+</span><span class="sr-only">Больше 20 тысяч</span></dt><dd>гостей за 15 с лишним лет работы</dd></div>
         </dl></div></section>
-      <section class="section wrap" id="uslugi"><div class="section-bar"><h2>Услуги и цены</h2></div>${directionCards()}</section>
-      <section class="section wrap" id="offers"><div class="section-bar"><h2>Акции</h2><a class="text-link" href="/akcii">Все предложения</a></div>${offerList()}</section>
+      <section class="section wrap" id="uslugi"><div class="section-bar" id="price"><h2>Услуги и цены</h2></div>${directionCards()}</section>
+      <section class="section wrap" id="offers"><div class="section-bar" id="sale"><h2>Акции</h2><a class="text-link" href="/akcii">Все предложения</a></div>${offerList()}</section>
       ${videoGallery()}
       <section class="care section"><div class="wrap"><div class="section-bar"><h2>Для гостей</h2></div><div class="care-grid">
         <article data-reveal>${icon('calendar', 42)}<h3>Онлайн-запись</h3><p>Выберите салон, услугу и время.</p><a class="text-link" href="/zapis" data-book-open aria-haspopup="dialog">Записаться</a></article>
@@ -347,7 +347,7 @@ export function bookingPage() {
 export function missingPage() {
   return shell({
     title: 'Страница не найдена | WOW FOR YOU', description: 'Страница не найдена.',
-    path: '/', noindex: true,
+    path: '/404', noindex: true,
     body: '<section class="simple-page wrap"><h1>Страница не найдена</h1><p>Вы можете вернуться на главную или записаться в один из салонов.</p><div class="hero-actions"><a class="button button-outline" href="/">На главную</a>' + book() + '</div></section>',
   });
 }

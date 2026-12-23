@@ -51,6 +51,9 @@ export default {
     const head = request.method === 'HEAD';
     const url = new URL(request.url);
     const path = url.pathname;
+    if (url.hostname === 'www.artstyle4you.ru' || (url.hostname === 'artstyle4you.ru' && url.protocol === 'http:')) {
+      return Response.redirect(origin + path + url.search, 301);
+    }
     const isProduction = url.origin === origin;
     const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' };
     if (!isProduction) headers['X-Robots-Tag'] = 'noindex';
@@ -77,7 +80,7 @@ export default {
     if (trimmed !== path && Object.hasOwn(pages, trimmed)) {
       return Response.redirect(new URL(trimmed + url.search, url.origin), 301);
     }
-    if (Object.hasOwn(pages, path)) return new Response(head ? null : pages[path], { headers });
+    if (path !== '/404' && Object.hasOwn(pages, path)) return new Response(head ? null : pages[path], { headers });
     return new Response(head ? null : pages['/404'], { status: 404, headers });
   },
 };
