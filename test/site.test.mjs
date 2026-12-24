@@ -219,7 +219,10 @@ test('offers a reversible cookie choice and explains its duration on the policy 
     const html = await res.text();
     assert.equal(res.headers.get('set-cookie'), null);
     assert.match(html, /<footer[\s\S]*data-cookie-settings[\s\S]*<\/footer>/);
-    assert.match(html, /<aside [^>]*data-cookie-notice/);
+    const notice = html.match(/<aside [^>]*data-cookie-notice[\s\S]*?<\/aside>/)?.[0] ?? '';
+    assert.match(notice, /<p>Мы используем файлы cookie\. /);
+    assert.match(notice, /data-cookie-choice="maps-on">Принять<\/button>/);
+    assert.match(notice, /data-cookie-choice="maps-off">Отклонить<\/button>/);
     assert.equal(html.match(/data-cookie-choice="maps-on"/g)?.length, 2);
     assert.equal(html.match(/data-cookie-choice="maps-off"/g)?.length, 2);
     assert.match(html, /<dialog class="cookie-dialog" aria-labelledby="cookie-title"/);

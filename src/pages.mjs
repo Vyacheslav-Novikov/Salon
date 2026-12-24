@@ -69,7 +69,7 @@ function cookiePreferences() {
       <path d="M19 3a15 15 0 1 0 14 15 6 6 0 0 1-8-6 7 7 0 0 1-6-9Z" fill="var(--rose)"/>
       <g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2"/><circle cx="10" cy="22" r="1.6"/><circle cx="19" cy="19" r="2.2"/><circle cx="22" cy="27" r="1.5"/><circle cx="26" cy="5" r="1.8"/><circle cx="32" cy="11" r="1.3"/></g>
     </svg>
-    <p>Яндекс Карты могут использовать файлы cookie. <a href="/cookies" data-cookie-settings aria-haspopup="dialog">Подробнее</a></p>
+    <p>Мы используем файлы cookie. <a href="/cookies" data-cookie-settings aria-haspopup="dialog">Подробнее</a></p>
     ${actions}
   </aside>
   <dialog class="cookie-dialog" aria-labelledby="cookie-title" data-nosnippet>
